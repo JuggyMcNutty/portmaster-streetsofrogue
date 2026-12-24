@@ -1,0 +1,36 @@
+## Notes
+
+Thanks to Matt Dabrowski for [Streets of Rogue](http://streetsofrogue.com/), where every floor can be solved by fighting, sneaking, hacking or talking.
+
+This port does not include the game: you need the Linux build of Streets of Rogue (Unity 2022.3.60f1): its folder, the archive it came in (.zip, .7z, .tar.gz) or GOG's installer (.sh). Copy it into
+`ports/streetsofrogue/gamedata/`, then start Streets of Rogue from the Ports menu. The first launch builds the
+game on the handheld from your copy (a few minutes, once). Unity's Android player comes with the port (`donor/`: small games built with Unity for it, whose APKs carry the player); nothing is downloaded, no Wi-Fi. It needs a 64-bit (aarch64) handheld.
+
+The game runs on Unity's own Android player, through
+[portmaster-unity](https://github.com/wild1walker/portmaster-unity)'s `ua_host` (its mono-arm64
+route). Saves and settings are in `ports/streetsofrogue/data/`; the game's options are in
+`ports/streetsofrogue/port.env`.
+
+## Controls
+
+The game reads the handheld's pad as a gamepad and keeps its own gamepad controls.
+
+| Button | Action |
+|--|--|
+| Select + Start | Quit |
+
+## Compile
+
+The port folder is made by portmaster-unity's `pmu port new` from the port's settings,
+`port.toml`. On Linux or macOS with git and Docker (pmu runs in Docker: setup-rs/tools/pmu.sh):
+
+```sh
+git clone --recurse-submodules https://github.com/wild1walker/portmaster-unity.git
+cd portmaster-unity
+runtime/build.sh                                            # ua_host, the runtime (Docker)
+runtime/mono64/build.sh; tools/mono64/build-mono.sh <line> tools/mono64/work  # the Mono bridge and Unity's Mono, aarch64 (Docker)
+setup-rs/tools/build_pmu.sh tools/port/out/pmu               # the setup's tools, pmu, aarch64 (Docker)
+tools/asmpatch/build.sh                                     # asmpatch (.NET 8 SDK)
+setup-rs/tools/pmu.sh port new streetsofrogue --out <port folder>   # reads <port folder>/port.toml
+DONORS=<donor folder> setup-rs/tools/pmu.sh port package <port folder>   # -> <port folder>/out/streetsofrogue.zip
+```

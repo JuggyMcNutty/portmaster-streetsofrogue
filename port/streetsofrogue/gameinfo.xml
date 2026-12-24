@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./Streets of Rogue.sh</path>
+    <name>Streets of Rogue</name>
+    <desc>Fight, sneak, hack or talk your way through randomly generated city floors in this rogue-lite.</desc>
+    <releasedate>20190712T000000</releasedate>
+    <developer>Matt Dabrowski</developer>
+    <publisher>tinyBuild</publisher>
+    <genre>Action</genre>
+    <image>./streetsofrogue/screenshot.png</image>
+  </game>
+</gameList>

@@ -1,0 +1,190 @@
+{
+ "made_by": "pmu port new",
+ "config": {
+  "port": {
+   "name": "streetsofrogue",
+   "title": "Streets of Rogue",
+   "route": "mono-arm64",
+   "porter": [
+    "JuggyMcNutty"
+   ],
+   "desc": "Fight, sneak, hack or talk your way through randomly generated city floors in this rogue-lite.",
+   "desc_md": "",
+   "inst": "",
+   "inst_md": "",
+   "genres": [
+    "action",
+    "rpg",
+    "adventure"
+   ],
+   "availability": "paid",
+   "store": [
+    {
+     "name": "GOG",
+     "gameurl": "https://www.gog.com/en/game/streets_of_rogue",
+     "developerurl": "http://streetsofrogue.com/"
+    },
+    {
+     "name": "Steam",
+     "gameurl": "https://store.steampowered.com/app/512900/Streets_of_Rogue/",
+     "developerurl": "http://streetsofrogue.com/"
+    }
+   ],
+   "reqs": [],
+   "setup_time": "a few minutes",
+   "exp": false,
+   "ready_marker": ".setup_done",
+   "thanks": "Thanks to Matt Dabrowski for [Streets of Rogue](http://streetsofrogue.com/), where every floor can be solved by fighting, sneaking, hacking or talking.",
+   "screenshot": "screenshot.png",
+   "cover": "cover.png"
+  },
+  "game": {
+   "data": "StreetsOfRogueLinux_Data",
+   "build": "linux",
+   "unity_versions": [
+    "2022.3.60f1"
+   ],
+   "what": "the Linux build of Streets of Rogue (Unity 2022.3.60f1): its folder, the archive it came in (.zip, .7z, .tar.gz) or GOG's installer (.sh)",
+   "size_mb": 415,
+   "setup_space_mb": 0,
+   "developer": "Matt Dabrowski",
+   "publisher": "tinyBuild",
+   "release_date": "2019-07-12",
+   "genre": "",
+   "url": "",
+   "description": ""
+  },
+  "controls": {},
+  "player": {
+   "backend": "il2cpp",
+   "abi": "arm64-v8a",
+   "sha256": {},
+   "donors": [
+    "donor-2022.3.60f1-il2cpp-arm64.apk",
+    "donor-2022.3.60f1-mono-armv7.apk"
+   ]
+  },
+  "convert": {
+   "steps": [
+    "shaders",
+    "settings",
+    "audio",
+    "quality"
+   ],
+   "settings": {
+    "graphics_apis": [
+     11
+    ]
+   }
+  },
+  "android_data": {
+   "asmpatch": "auto",
+   "video_shader": true,
+   "video_zero_copy": false,
+   "swappy": "off",
+   "streaming_assets": "both",
+   "data_path": false,
+   "winbcl": "auto",
+   "name": "StreetsofRogue",
+   "package": "com.pmunity.streetsofrogue",
+   "args": []
+  },
+  "wwise": {
+   "banks": ""
+  },
+  "fmod": {
+   "banks": ""
+  },
+  "runtime": {
+   "UA_PAD_NAME": "Xbox Wireless Controller"
+  },
+  "runtime_low": {},
+  "runtime_lowmem": {},
+  "questions": [],
+  "files": {
+   "plugins": [],
+   "managed": [],
+   "assembly_patches": [],
+   "hooks": {},
+   "extra": [],
+   "own": []
+  },
+  "build": {
+   "commands": [],
+   "outputs": {},
+   "licenses": {}
+  }
+ },
+ "route": {
+  "title": "Unity's arm64 Android player with the game's own assemblies on Unity's Mono (built for aarch64 Linux, shipped with the port), run natively by ua_host (for 64-bit systems, no IL2CPP compile)",
+  "defaults": {
+   "player": {
+    "backend": "il2cpp",
+    "abi": "arm64-v8a"
+   }
+  },
+  "donors": [
+   "player",
+   "mono/armeabi-v7a"
+  ],
+  "files": {
+   "@@TITLE@@.sh": "launcher.sh",
+   "@@PORTDIR@@/setup/patchscript": "patchscript",
+   "@@PORTDIR@@/README.md": "README.player.md",
+   "@@PORTDIR@@/gamedata/PUT_GAME_FILES_HERE.txt": "gamedata.txt",
+   "@@PORTDIR@@/@@PORTDIR@@.ini": "hotkey.ini",
+   "README.md": "README.port.md",
+   "package.sh": {
+    "template": "package.sh",
+    "mode": "755"
+   }
+  },
+  "package": [
+   "ua_host_arm64",
+   "mono64",
+   "pmu",
+   "asmpatch?",
+   "pmhlslcc?",
+   "pmspirvcross?"
+  ]
+ },
+ "files": [
+  "README.md",
+  "Streets of Rogue.sh",
+  "package.sh",
+  "streetsofrogue/README.md",
+  "streetsofrogue/gamedata/PUT_GAME_FILES_HERE.txt",
+  "streetsofrogue/gameinfo.xml",
+  "streetsofrogue/port.env",
+  "streetsofrogue/port.json",
+  "streetsofrogue/setup.txt",
+  "streetsofrogue/setup/convert.json",
+  "streetsofrogue/setup/patchscript",
+  "streetsofrogue/setup/setup.env",
+  "streetsofrogue/streetsofrogue.ini",
+  "testing_thread.txt"
+ ],
+ "check": {
+  "build": "linux",
+  "arch": "x86_64",
+  "backend": "mono",
+  "unity_version": "2022.3.60f1",
+  "scripting_runtime": ".NET 4.x (libmonobdwgc-2.0)",
+  "compressed": false,
+  "input_verdict": "mixed",
+  "route": "mono-arm64",
+  "notes": [
+   "reads of Application.dataPath reach System.IO (asmpatch --survey says where; on Android dataPath is the APK or OBB file): when the game needs files there or writes there, android_data.data_path = true gives those reads Game_Data/ beside the APK, with the data folder's own files",
+   "StreamingAssets read as files (asmpatch: reads of Application.streamingAssetsPath reach System.IO): android_data.streaming_assets = \"both\" puts them beside the APK (Game_Data/StreamingAssets/, 0.0 MB, also in the OBB) and asmpatch's streaming-assets patch gives those reads that folder",
+   "Rewired (Assembly-CSharp.dll (source edition)): asmpatch's rewired-android patch (Rewired then reads the pad through Unity's Android input); UA_PAD_NAME names the pad as one Rewired's Android definitions know",
+   "reads the mouse and also selects UI elements: try the pad first; UA_POINTER=1 (with UA_POINTER_TOGGLE) where menus need the mouse",
+   "reads keyboard keys (Input.GetKey, 25 references): map pad buttons with UA_KEYMAP (e.g. start:escape) where the pad has no binding",
+   "text input (UI InputField, Input.inputString, UnityEngine.UI.InputField in scenes): Unity's soft keyboard opens ua_host's on-screen keyboard (the pad types); UA_OSK = \"done\" in runtime answers it at once where text does not matter (docs/input.md)",
+   "video: 1 VideoPlayers in the main data, clips none there: android-data adds Hidden/VideoDecodeAndroid (keep android_data.video_shader on); VP8/VP9 and H.264 decode built in, AAC/HEVC/MP3 only with the system's libavcodec (else silent)",
+   "native plugins: libEOSSDK-Linux-Shipping.so: Epic Online Services: not on the handheld; libEOSSDK-LinuxArm64-Shipping.so: Epic Online Services: not on the handheld; libRakNet.so: not shipped: a game that calls it needs an ARM build; libsteam_api.so: Steamworks: the runtime has a stub (Steam not running: SteamAPI_Init fails, most games go on)",
+   "P/Invoke into GalaxyCSharpGlue (GalaxyCSharp), LightFX.dll (AlienFXManagedWrapper3.5), SavedGames (SonyPS4SavedGames), XInputInterface (XInputDotNetPure), libEOSSDK-Linux-Shipping (Assembly-CSharp), libsteam_api (Rewired_Linux), sdkencryptedappticket (com.rlabrecque.steamworks.net), steam_api (com.rlabrecque.steamworks.net): each needs an ARM library or a stub",
+   "services: Epic Online Services, GOG Galaxy, Steamworks, Unity Ads / IAP / Analytics, Unity Netcode / Mirror / Photon networking"
+  ],
+  "warnings": []
+ }
+}

@@ -1,0 +1,15 @@
+README.md
+Streets of Rogue.sh
+package.sh
+port.build.json
+streetsofrogue/README.md
+streetsofrogue/gamedata/PUT_GAME_FILES_HERE.txt
+streetsofrogue/gameinfo.xml
+streetsofrogue/port.env
+streetsofrogue/port.json
+streetsofrogue/setup.txt
+streetsofrogue/setup/convert.json
+streetsofrogue/setup/patchscript
+streetsofrogue/setup/setup.env
+streetsofrogue/streetsofrogue.ini
+testing_thread.txt

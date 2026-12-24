@@ -1,0 +1,46 @@
+{
+    "version": 4,
+    "name": "streetsofrogue.zip",
+    "items": [
+        "Streets of Rogue.sh",
+        "streetsofrogue"
+    ],
+    "items_opt": [],
+    "attr": {
+        "title": "Streets of Rogue",
+        "porter": [
+            "JuggyMcNutty"
+        ],
+        "desc": "Fight, sneak, hack or talk your way through randomly generated city floors in this rogue-lite.",
+        "desc_md": null,
+        "inst": "Requires the Linux build of Streets of Rogue (Unity 2022.3.60f1): its folder, the archive it came in (.zip, .7z, .tar.gz) or GOG's installer (.sh): put it in ports/streetsofrogue/gamedata. The first launch builds the game on the handheld (a few minutes; Unity's Android player comes with the port, no Wi-Fi).",
+        "inst_md": null,
+        "genres": [
+            "action",
+            "rpg",
+            "adventure"
+        ],
+        "image": null,
+        "rtr": false,
+        "exp": false,
+        "runtime": [],
+        "store": [
+            {
+                "name": "GOG",
+                "gameurl": "https://www.gog.com/en/game/streets_of_rogue",
+                "developerurl": "http://streetsofrogue.com/"
+            },
+            {
+                "name": "Steam",
+                "gameurl": "https://store.steampowered.com/app/512900/Streets_of_Rogue/",
+                "developerurl": "http://streetsofrogue.com/"
+            }
+        ],
+        "availability": "paid",
+        "reqs": [],
+        "arch": [
+            "aarch64"
+        ],
+        "min_glibc": ""
+    }
+}

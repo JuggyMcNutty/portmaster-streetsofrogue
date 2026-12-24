@@ -1,0 +1,31 @@
+How to install the test zip:
+Put streetsofrogue.zip into PortMaster's autoinstall folder, then start PortMaster.
+Or over SSH: harbourmaster install "<the link to the zip on Discord>"
+
+Game information
+Title: Streets of Rogue
+URL: https://www.gog.com/en/game/streets_of_rogue
+
+Instructions:
+Requires the Linux build of Streets of Rogue (Unity 2022.3.60f1): its folder, the archive it came in (.zip, .7z, .tar.gz) or GOG's installer (.sh): put it in ports/streetsofrogue/gamedata. The first launch builds the game on the handheld (a few minutes; Unity's Android player comes with the port, no Wi-Fi).
+Needs a 64-bit (aarch64) handheld.
+
+| Button | Action |
+|--|--|
+| Select + Start | Quit |
+
+CFW Tests:
+[ ] AmberELEC
+[ ] dArkOS
+[ ] MuOS
+ROCKNIX
+-> [ ] Libmali
+-> [ ] Panfrost
+-> [ ] Adreno (Optional)
+[ ] Knulli
+
+Resolutions:
+[ ] 480x320 (Optional)
+[ ] 640x480
+[ ] 720x720 (RGB30) (Optional)
+[ ] Higher resolutions (e.g., 1280)
