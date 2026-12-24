@@ -46,6 +46,10 @@ What that means for the port:
 - A player puts either into the port's `gamedata/`: the Steam folder, or GOG's installer as it
   is. The setup reads the installer's zip with PortMaster's 7-Zip (the script is never run) and
   removes the installer once the game is built.
+- Both were rehearsed on 2026-12-24, each through the port's own setup
+  (`deps/portmaster-unity/tools/port/rehearse.sh`). They end in the same packed game, byte for
+  byte (`StreetsofRogue.apk`, 337,969,041 bytes). GOG's install keeps `goggame-1602894919.info`
+  besides; nothing else differs but the logs.
 
 ## What is in `Managed/`
 
@@ -138,7 +142,9 @@ the tables above:
   (110 reads).
 - **The Character Pack is still open.** None of the reads the survey names is the pack's folder
   lookup ("Checking folder for DLC: "), so the report does not say which folder that lookup
-  builds. The method that holds those strings has to be read first.
+  builds. The method that holds those strings has to be read first. The rehearsal with the Steam
+  folder adds one fact: the setup uses up the folder it is given, and afterwards no file of
+  `Character Pack/` is left anywhere in the port's folder.
 
 ## How this was read
 
