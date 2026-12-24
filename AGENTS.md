@@ -95,6 +95,43 @@ A donor took under a minute to build. The builds make `~/.gradle` (364 MB) and
 `~/.android/debug.keystore`, and write Unity's package cache and preferences into
 `~/.config/unity3d`.
 
+## Measuring on the handheld
+
+`docs/PORTLOG.md` has the first measurements (2026-12-24). What they needed:
+
+- **A steady scene.** The game's first screen, untouched, keeps one frame time for minutes: it
+  needs no hands. For a floor the owner plays and says when.
+- **The profiler's settings go in through `port.env`**, which the launcher reads at every start.
+  Generate it from a scratch copy of `port/`, never in the tracked one:
+
+  ```sh
+  mkdir build/port-prof && git archive HEAD port | tar -x -C build/port-prof --strip-components=1
+  # then, under [runtime] in build/port-prof/port.toml:
+  #   UA_PROF = "250"   UA_PROF_START = "75"   UA_PROF_SECS = "20"
+  #   UA_PROF_THREADS = "UnityMain,UnityGfxDeviceW,ua_glthread,Job.Worker*,FMOD*"
+  pmu port new streetsofrogue --data gamefiles --out build/port-prof
+  ```
+
+  Send `build/port-prof/streetsofrogue/port.env` as the port's `port.env`, and the tracked one
+  back afterwards; compare `md5sum` both times. One recording starts 75 s after the first frame.
+  `echo 20 > /mnt/SDCARD/Roms/PORTS/streetsofrogue/prof.req` starts another. They are
+  `prof-<n>.txt` in the port's folder: fetch them, then remove them there.
+- **Reading a recording**, with Unity's own symbols from the editor:
+
+  ```sh
+  S=~/Unity/Hub/Editor/2022.3.60f1/Editor/Data/PlaybackEngines/AndroidPlayer
+  "$PMUNITY/setup-rs/tools/pmu-dev.sh" profsum prof-1.txt --areas \
+    --syms "$S/Variations/il2cpp/Release/Symbols/arm64-v8a"
+  ```
+
+  The first use builds `pmu-dev` under emulation: 25 minutes here. Run with no tool's name it
+  prints `usage: pmu.sh` and ends with status 2, built all the same.
+- **Threads and clocks**: `tools/dev-ssh.sh tools/tsp-threads.sh` while the game runs.
+- No SSH command while a recording runs: upstream measured one login at 0.57 CPU-seconds on
+  another handheld.
+- spruceOS has no `cksum`, so the launcher's learning run happens once and never again
+  (`docs/PORTLOG.md`). The plan's Task 4.9 expects one after the second setup: there is none.
+
 ## Commands
 
 ```sh
