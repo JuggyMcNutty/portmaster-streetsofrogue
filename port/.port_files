@@ -9,6 +9,7 @@ streetsofrogue/port.env
 streetsofrogue/port.json
 streetsofrogue/setup.txt
 streetsofrogue/setup/convert.json
+streetsofrogue/setup/files/galaxy-quiet.sh
 streetsofrogue/setup/patchscript
 streetsofrogue/setup/setup.env
 streetsofrogue/streetsofrogue.ini

@@ -6,6 +6,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 FACTS=$HERE/../build/tsp-facts.txt
 rc=0
 "$HERE/hygiene.sh" || rc=1
+"$HERE/galaxy-quiet.sh" || rc=1
 if [ -s "$FACTS" ]; then
     "$HERE/tsp-assumptions.sh" "$FACTS" || rc=1
 else

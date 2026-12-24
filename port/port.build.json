@@ -104,7 +104,15 @@
   "files": {
    "plugins": [],
    "managed": [],
-   "assembly_patches": [],
+   "assembly_patches": [
+    {
+     "name": "Assembly-CSharp.dll",
+     "command": "sh {setup}/files/galaxy-quiet.sh {managed} {out}",
+     "files": [
+      "patch/galaxy-quiet.sh"
+     ]
+    }
+   ],
    "hooks": {},
    "extra": [],
    "own": []
@@ -159,6 +167,7 @@
   "streetsofrogue/port.json",
   "streetsofrogue/setup.txt",
   "streetsofrogue/setup/convert.json",
+  "streetsofrogue/setup/files/galaxy-quiet.sh",
   "streetsofrogue/setup/patchscript",
   "streetsofrogue/setup/setup.env",
   "streetsofrogue/streetsofrogue.ini",

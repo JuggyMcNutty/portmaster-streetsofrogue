@@ -122,7 +122,7 @@ UA_PAD_NAME = "Xbox Wireless Controller"
 [files]
 plugins = []
 managed = []
-assembly_patches = []
+assembly_patches = [{name = "Assembly-CSharp.dll", command = "sh {setup}/files/galaxy-quiet.sh {managed} {out}", files = ["patch/galaxy-quiet.sh"]}]
 hooks = {}
 extra = []
 own = []
