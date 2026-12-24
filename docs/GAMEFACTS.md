@@ -4,7 +4,8 @@ Read on 2026-12-23 and 2026-12-24 from the two copies at hand, neither of them e
 `gamefiles/`, the Steam Linux install of app 512900, and
 `goggamefiles/streets_of_rogue_v99i_83702.sh`, GOG's Linux installer of product 1602894919. They
 hold one build (see "Two copies, one build"), so what follows is true of both unless it says
-otherwise. The report of `pmu port check` goes at the end of this file once the tools are built.
+otherwise. The report of `pmu port check` is at the end of this file, and "What the report adds"
+says how it sits with the rest.
 
 ## The build
 
@@ -101,6 +102,44 @@ Two files in `Plugins/` are called by nothing:
 - Online play through Epic or Steam is out of reach of the stubs. Play on one handheld, alone or
   shared, needs neither.
 
+## What the report adds
+
+`pmu port check` ran on 2026-12-24 (exit status 0); its report is the last section. Held against
+the tables above:
+
+- **The route.** Three routes fit: `mono-arm64`, which it recommends, `il2cpp-arm64` and `box64`.
+  Its note on `mono-arm64` lists the Unity lines upstream ran that route with to a game's title:
+  2019.4, 2020.3, 2021.3 and 6000.0. 2022.3 is not among them; it is in `il2cpp-arm64`'s list,
+  and `deps/portmaster-unity/docs/mono-arm64.md` counts a 2022.3 player among those it read. So
+  a 2022.3 game on this route may be new ground.
+- **The donors** it names are the two in `donors/`.
+- **The tables agree with it.** It names the same libraries behind P/Invoke (it leaves out the
+  system's `libudev`, `SDL2` and `libc.so.6`) and the same services. Two of its wordings are easy
+  to misread:
+  - "Epic Online Services: not on the handheld" is said of the two SDK files in `Plugins/`. The
+    game's calls into `libEOSSDK-Linux-Shipping` go to the runtime's `eos` stub, as the table
+    says: the setup matches the name without `lib` (`setup-rs/crates/androiddata/src/plugins.rs`),
+    and the stub's `EOS_Platform_Create` gives no platform (`runtime/host/plugstubs.c`).
+  - "Rewired ... (source edition)" means that Rewired's `InputManager` class is compiled into
+    `Assembly-CSharp.dll`, where asmpatch's `rewired-android` changes what `DetectPlatform`
+    answers. `Rewired_Core.dll` and `Rewired_Linux.dll` are in the build as well.
+- **Input beyond Rewired.** The game's own code also calls Unity's old `Input` class: the survey
+  counts 84 call sites for axes and buttons, 133 for keys and 99 for the mouse, and 603 for text
+  entry (its examples: `MailScript`, `CharacterCreation`). Its advice: try the pad first;
+  `UA_POINTER=1` where a menu needs the mouse; `UA_KEYMAP` for keys the pad has no binding for;
+  text opens `ua_host`'s on-screen keyboard. The settings it proposes for the port:
+  `asmpatch = "auto"`, `streaming_assets = "both"`, `UA_PAD_NAME = "Xbox Wireless Controller"`.
+- **Video.** One `VideoPlayer` is in the main data, with no clip there.
+- **Files.** Of 12 reads of `Application.dataPath`, the survey follows one to `System.IO`, and
+  that one is a library's (`Crosstales.Common.Util.BaseConstants.get_APPLICATION_PATH` in
+  `Assembly-CSharp-firstpass.dll`). On Android `dataPath` is the APK file;
+  `android_data.data_path = true` would give such reads a `Game_Data/` folder beside it, and the
+  proposed settings leave it off. Saves and custom characters go through `persistentDataPath`
+  (110 reads).
+- **The Character Pack is still open.** None of the reads the survey names is the pack's folder
+  lookup ("Checking folder for DLC: "), so the report does not say which folder that lookup
+  builds. The method that holds those strings has to be read first.
+
 ## How this was read
 
 ```sh
@@ -122,4 +161,102 @@ diff -rq gamefiles build/gog/data/noarch/game
 
 ## `pmu port check`
 
-Not run yet.
+Run on 2026-12-24 with portmaster-unity aeb1439a7209:
+
+```text
+.. reading the game's settings and scenes
+.. reading the StreamingAssets bundles
+.. building asmpatch for its survey (tools/asmpatch/build.sh with ~/.dotnet/dotnet)
+.. asmpatch --survey
+game: Streets of Rogue
+  data: <repo>/gamefiles/StreetsOfRogueLinux_Data (383 MB; the build: 415 MB)
+  build: linux, StreetsOfRogueLinux.x86_64 (x86_64)
+  Unity 2022.3.60f1, mono, .NET 4.x (libmonobdwgc-2.0)
+  graphics APIs: OpenGLCore, Vulkan -> shaders from glcore
+  scenes: 4; screen [1024, 768]; colour space gamma; active input handling: Input Manager
+  code: AlienFXManagedWrapper3.5, Assembly-CSharp-firstpass, Assembly-CSharp, AstarPathfindingProject, GalaxyCSharp, Mirror.Authenticators, Mirror.BouncyCastle.Cryptography, Mirror.Components, ...
+  input: Rewired Assembly-CSharp.dll (source edition); InControl no; Input System no; legacy Input: axes/buttons 16, keys 25, mouse 19, touch 8; OnMouse* 6; UI pointer handlers 14; UI selection calls 4
+  UI input modules in scenes: Unity UI, Rewired, Unity UI, Input Manager (pad navigation and mouse)
+  verdict: reads the mouse, but also selects UI elements (pad navigation may work; UA_POINTER=1 where it does not)
+  textures (main data): RGBA32 876 (114 MB), DXT5 104 (8 MB), RGB24 71 (5 MB), DXT1 81 (1 MB)
+
+routes:
+  [no ] android: Unity's armv7 Mono player on a 32-bit userland: removed with armhf (tag last-armhf)
+        - the android route (Unity's armv7 Mono player on a 32-bit userland) was removed with armhf (tag last-armhf): mono-arm64 runs such games on Unity's arm64 player
+        + the donor donor-2022.3.60f1-mono-armv7.apk (Unity's player, shipped in the release: `tools/donor/build.sh <Unity 2022.3.60f1 editor> MonoArmv7 <DONORS dir>`)
+  [yes] mono-arm64: the game's own assemblies on Unity's Mono for aarch64 Linux (shipped with the port), in Unity's arm64 Android player (for 64-bit systems; no IL2CPP compile)
+        + the release ships Unity's Mono for the game's Unity line, built for aarch64 Linux (`pmu port package` runs tools/mono64/build-mono.sh, Docker; docs/mono-arm64.md)
+        + tested to the title in the arm64 rig with Unity 2019.4, 2020.3, 2021.3 and 6000.0
+        + the donor donor-2022.3.60f1-il2cpp-arm64.apk (Unity's player, shipped in the release: `tools/donor/build.sh <Unity 2022.3.60f1 editor> Il2cppArm64 <DONORS dir>`)
+        + the donor donor-2022.3.60f1-mono-armv7.apk (Unity's player, shipped in the release: `tools/donor/build.sh <Unity 2022.3.60f1 editor> MonoArmv7 <DONORS dir>`)
+  [yes] il2cpp-arm64: the game's code compiled with IL2CPP on the handheld, on Unity's arm64 IL2CPP Android player
+        + the setup compiles the game's code with Unity's IL2CPP on the handheld (`pmu il2cpp --on-device`): one to a few hours on a Cortex-A53, about 1.6 GB free, about 500 - 700 MB of memory, and Wi-Fi: Unity's IL2CPP tools and its arm64 IL2CPP player (with its static libraries), Debian's compilers and .NET, which no donor carries (the one route whose setup downloads)
+        + tested to the title in the arm64 rig with Unity 2017.4 - 2022.3
+  [yes] box64: the game's own x86-64 Linux player under box64 (tools/box64, `pmu route`)
+        + box64 and the player's x86-64 libraries on the handheld (tools/box64)
+        + GL mode gles (GLES 3 shaders added by the setup)
+        + Mono JIT under emulation: expect about half the Android route's frame rate (Mono AOT of the assemblies helps first-use hitches)
+
+recommended route: mono-arm64
+donors the port ships (Unity's player; the handheld never downloads it): donor-2022.3.60f1-il2cpp-arm64.apk, donor-2022.3.60f1-mono-armv7.apk
+  build each with tools/donor/build.sh <the Unity editor of that version> MonoArmv7|Il2cppArm64 <DONORS dir>
+  (tools/donor/get-editor.sh <version> <dir>: that editor with Android Build Support, unpacked on a Mac);
+  `port package` takes them from --donors DIR or $DONORS (docs/porting.md, "Donors")
+- reads of Application.dataPath reach System.IO (asmpatch --survey says where; on Android dataPath is the APK or OBB file): when the game needs files there or writes there, android_data.data_path = true gives those reads Game_Data/ beside the APK, with the data folder's own files
+- StreamingAssets read as files (asmpatch: reads of Application.streamingAssetsPath reach System.IO): android_data.streaming_assets = "both" puts them beside the APK (Game_Data/StreamingAssets/, 0.0 MB, also in the OBB) and asmpatch's streaming-assets patch gives those reads that folder
+- Rewired (Assembly-CSharp.dll (source edition)): asmpatch's rewired-android patch (Rewired then reads the pad through Unity's Android input); UA_PAD_NAME names the pad as one Rewired's Android definitions know
+- reads the mouse and also selects UI elements: try the pad first; UA_POINTER=1 (with UA_POINTER_TOGGLE) where menus need the mouse
+- reads keyboard keys (Input.GetKey, 25 references): map pad buttons with UA_KEYMAP (e.g. start:escape) where the pad has no binding
+- text input (UI InputField, Input.inputString, UnityEngine.UI.InputField in scenes): Unity's soft keyboard opens ua_host's on-screen keyboard (the pad types); UA_OSK = "done" in runtime answers it at once where text does not matter (docs/input.md)
+- video: 1 VideoPlayers in the main data, clips none there: android-data adds Hidden/VideoDecodeAndroid (keep android_data.video_shader on); VP8/VP9 and H.264 decode built in, AAC/HEVC/MP3 only with the system's libavcodec (else silent)
+- native plugins: libEOSSDK-Linux-Shipping.so: Epic Online Services: not on the handheld; libEOSSDK-LinuxArm64-Shipping.so: Epic Online Services: not on the handheld; libRakNet.so: not shipped: a game that calls it needs an ARM build; libsteam_api.so: Steamworks: the runtime has a stub (Steam not running: SteamAPI_Init fails, most games go on)
+- P/Invoke into GalaxyCSharpGlue (GalaxyCSharp), LightFX.dll (AlienFXManagedWrapper3.5), SavedGames (SonyPS4SavedGames), XInputInterface (XInputDotNetPure), libEOSSDK-Linux-Shipping (Assembly-CSharp), libsteam_api (Rewired_Linux), sdkencryptedappticket (com.rlabrecque.steamworks.net), steam_api (com.rlabrecque.steamworks.net): each needs an ARM library or a stub
+- services: Epic Online Services, GOG Galaxy, Steamworks, Unity Ads / IAP / Analytics, Unity Netcode / Mirror / Photon networking
+
+port config (port new starts from these): {"android_data": {"asmpatch": "auto", "streaming_assets": "both"}, "runtime": {"UA_PAD_NAME": "Xbox Wireless Controller"}}
+
+asmpatch --survey:
+  input survey of <repo>/gamefiles/StreetsOfRogueLinux_Data/Managed
+  
+  Rewired: 
+    Assembly-CSharp.dll: Rewired.InputManager (source edition), DetectPlatform sets Linux
+    -> asmpatch rewired-android (Rewired then reads pads through Unity input; android-data adds its Joy<j>Axis<a> axes)
+    Rewired's UI input module (RewiredStandaloneInputModule) is in the build: it takes Unity's mouse and touches as Unity's
+    StandaloneInputModule does, so pointer mode reaches the uGUI elements it serves (with its "Allow Mouse Input If Touch
+    Supported" off it takes only touches on Android, where Input.touchSupported is true: UA_POINTER=touch)
+  InControl: no
+  Input System package: no
+  legacy Input (UnityEngine.Input):
+    axes/buttons      84 (CharacterCreation/<ScrollingMenuCoroutine>d__294.MoveNext, CharacterSelect.Update, InvInterface/<inventoryCoroutine>d__214.MoveNext, LevelEditor.Update, ...)
+    keys             133 (TabSelect.Update, CharacterCreation/<ScrollingMenuCoroutine>d__294.MoveNext, InvSlot.ClickInvBox, LevelEditor.OnPointerDown, ...)
+    mouse             99 (Bullet.FindStoppingPoint, Bullet.FindParticleStoppingPoint, Bullet.LateUpdateBullet, ButtonHelper.PressedScrollingMenuButtonMouse, ...)
+    touch             17 (tk2dButton.Update, tk2dButton/<coHandleButtonPress>d__36.MoveNext, tk2dTileMapDemoPlayer.Update, tk2dUIManager.CheckInputs, ...)
+    joystick names     8 (MenuGUI.OpenMainMenu, kWazEjCyZNUiOeMdbBclEquPEFIxA.mfRLUdWgtHdlBEkWPhDsTFnmBStOA, kWazEjCyZNUiOeMdbBclEquPEFIxA.yrieabCtISDWxlQaSzGvCvJhAZUwA, aWmBJidSPtBobaxpidxHzNpsAIkh.Start, ...)
+  mouse messages (OnMouse*): 14 (AgentMouseBox.OnMouseEnter, AgentMouseBox.OnMouseOver, AgentMouseBox.OnMouseExit, AgentMouseBox.OnMouseDown, ...)
+  UI pointer handlers (IPointer*/IDrag*/IScroll*): 12 (ButtonHelper, CharacterSheet, Chatlog, FollowButtonHelper, ...)
+  UI navigation: 0 handler types, 18 selection calls (SetSelectedGameObject/Select) (TabSelect.Update, Chatlog.SelectInput, Chatlog.PlayerEntersInput, MainGUI.ShowSetSeed, ...)
+  text entry (InputField, TMP_InputField, TouchScreenKeyboard): 603 (MailScript.Update, MailScript.submit, CharacterCreation.OpenCharacterCreation, CharacterCreation.SetBasicDetails, ...) -> the soft keyboard opens ua_host's on-screen keyboard
+  pointer locked (Cursor.lockState = Locked): 1 (Crosstales.Common.Util.FreeCam.StartLooking)
+  UI hit tests of its own (Raycast, RaycastAll outside an input module, at no mouse or touch position): 0
+  not counted above: 228 input call sites in library code compiled into the game (Rewired's own, asset demos/examples) (Rewired.Integration.UnityUI.RewiredPointerInputModule.ClearSelection, Rewired.Integration.UnityUI.RewiredPointerInputModule.DeselectIfSelectionChanged, Rewired.Integration.UnityUI.RewiredPointerInputModule/UnityInputSource.Rewired.UI.IMouseInputSource.get_enabled, Rewired.Integration.UnityUI.RewiredPointerInputModule/UnityInputSource.Rewired.UI.IMouseInputSource.GetButtonDown, ...)
+  
+  verdict: reads the mouse, but also selects UI elements (pad navigation may work; UA_POINTER=1 where it does not)
+    the game locks the system pointer in places (mouse look, or a cursor of its own there): while it is locked the game
+    reads mouse motion, not the pointer's position
+  
+  file access (paths the code reads and where they reach):
+    streamingAssetsPath      1 reads, 1 reach System.IO/native: File.ReadAllText
+        Unity.Services.Core.Configuration.dll: Unity.Services.Core.Configuration.StreamingAssetsUtils.GetFileTextFromStreamingAssetsAsync
+    dataPath                12 reads, 1 reach System.IO/native: Directory.GetDirectories, Directory.GetFiles; Unity APIs: WWW.ctor
+        Assembly-CSharp-firstpass.dll: Crosstales.Common.Util.BaseConstants.get_APPLICATION_PATH
+    persistentDataPath     110 reads, 107 reach System.IO/native (writes): Directory.CreateDirectory (write), Directory.Delete (write), Directory.Exists, Directory.GetDirectories, Directory.GetFiles, Directory.Move (write), DirectoryInfo.GetDirectories, DirectoryInfo.GetFiles, ...; Unity APIs: UnityWebRequest..ctor, UnityWebRequest.Get, UnityWebRequest.ctor, UploadHandlerRaw.ctor
+        Assembly-CSharp.dll: GameSaveSampleLogic.Save
+        Assembly-CSharp.dll: CharacterCreation.OpenLoad
+        Assembly-CSharp.dll: CharacterCreation.OpenLoadOld
+        Assembly-CSharp.dll: CharacterCreation.OpenLoad2
+        Assembly-CSharp.dll: CharacterCreation.SaveCharacter
+        Assembly-CSharp.dll: CharacterCreation.LoadCharacterLight
+        ... 101 more
+    -> StreamingAssets read with System.IO: android-data --streaming-assets both (asmpatch streaming-assets), or loose (streaming-assets-all)
+    -> files read or written at Application.dataPath: on Android that is the APK/OBB file; android-data --data-path (asmpatch data-path) gives those reads Game_Data/ beside the APK, with the data folder's own files
+```
