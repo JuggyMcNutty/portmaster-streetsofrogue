@@ -57,6 +57,44 @@ The server's entry in `~/.hermes/config.yaml` (`mcp_servers.ida`) carries two va
 
 In a Hermes session the tools are named `mcp__ida__<tool>` (`mcp__ida__open_database`, ...).
 
+## Unity's editor (the donors)
+
+`donors/` holds the two donors, built on 2026-12-24 with editor 2022.3.60f1. The owner installed
+it through Unity Hub 4.0.4 inside the `aibox` distrobox, at `~/Unity/Hub/Editor/2022.3.60f1`.
+Three things were not as the plan's Tasks 3.4 and 3.5 say:
+
+- **The licence** is `~/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml` (Unity
+  Personal). Hub 4.0.4 wrote no `Unity_lic.ulf`, so the plan's check does not find its fifth
+  path. The editor took the licence while the Hub was open; a build with the Hub closed has not
+  been tried.
+- **`libxml2.so.2`.** The editor does not start on today's Arch: `error while loading shared
+  libraries: libxml2.so.2`. Arch's `libxml2` 2.15 has `libxml2.so.16` only; the older file is in
+  `extra/libxml2-legacy`. Here that package is unpacked under `build/unity-libs`, not installed:
+
+  ```sh
+  mkdir -p build/unity-libs/pkg
+  P=build/unity-libs/pkg/libxml2-legacy.pkg.tar.zst
+  curl -fsSL -o "$P" "$(pacman -Sp libxml2-legacy)"
+  bsdtar -xOf /var/lib/pacman/sync/extra.db 'libxml2-legacy-*/desc' | grep -A1 '^%SHA256SUM%$' | tail -n 1
+  sha256sum "$P"
+  bsdtar -xf "$P" -C build/unity-libs --strip-components 2 'usr/lib/libxml2.so.2*'
+  LD_LIBRARY_PATH="$PWD/build/unity-libs" "$HOME/Unity/Hub/Editor/2022.3.60f1/Editor/Unity" -version
+  ```
+
+  Run the last two lines only when the two sums printed are the same. The last line prints
+  `2022.3.60f1`. Task 3.5's two build lines then begin with
+  `LD_LIBRARY_PATH="$SOR_ROOT/build/unity-libs"`.
+- **adb.** The editor ends every running adb server that is not its own SDK's, and
+  `tools/donor/build.sh` stops with status 2 while one runs. Find out what that server has
+  attached before deciding (here it was asked over its port, `host:devices-l` on 127.0.0.1:5037,
+  and had nothing). With nothing attached, `ADB_KILL_OK=1` in front of the build lines builds;
+  otherwise ask the user first. Afterwards no adb server runs, and the next adb command starts
+  one.
+
+A donor took under a minute to build. The builds make `~/.gradle` (364 MB) and
+`~/.android/debug.keystore`, and write Unity's package cache and preferences into
+`~/.config/unity3d`.
+
 ## Commands
 
 ```sh
