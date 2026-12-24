@@ -20,12 +20,15 @@ the GPU cannot read to ASTC). Nothing is emulated and no engine is reimplemented
 |---|---|
 | `TSPHARDWAREFACTS.md` | the TrimUI Smart Pro this is tested on |
 | `docs/GAMEFACTS.md` | what the game's build is and needs |
+| `docs/PORTLOG.md` | each run on the handheld: what was measured, what was changed |
+| `docs/UPSTREAM.md` | what portmaster-unity should hear from this port (nothing sent yet) |
 | `deps.lock`, `tools/bootstrap.sh` | the pinned portmaster-unity checkout (`deps/portmaster-unity`) |
 | `tools/env.sh` | the shell setup: `. tools/env.sh` |
 | `tools/bin/docker` | podman behind Docker's name, for portmaster-unity's scripts |
 | `tools/dev-ssh.sh`, `tools/tsp-facts.sh` | the handheld over SSH; its facts |
 | `tests/` | `run.sh` (every commit), `docker-shim.sh` (the container engine) |
 | `port/` | the port itself, written by `pmu port new` from `port/port.toml` |
+| `port/patch/` | the port's one patch of the game's code, applied by the setup on the handheld |
 | `gamefiles/`, `goggamefiles/` | never committed: the game (the Steam folder, GOG's installer) |
 | `donors/`, `deps/`, `build/` | never committed: Unity's player, the tools' checkout, work files |
 

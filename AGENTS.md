@@ -30,6 +30,14 @@ this project follows step by step.
 7. GOG's installer (`goggamefiles/*.sh`) is never run, here or on the handheld. It is read as a
    zip (`7z x -tzip`), which is also how the port's setup reads it.
 
+## What upstream should hear
+
+A bug or a gap found in portmaster-unity goes into `docs/UPSTREAM.md` when it is found, not
+afterwards: the date, the log's own line, upstream's file and line at the pinned commit, what it
+does to a port, and what a report still needs. Check every line cited there against its source
+before it is committed. Nothing in that file is reported until the port is done and the owner
+says so (rule 6).
+
 ## The handheld (TrimUI Smart Pro, spruceOS)
 
 - Reach it through `tools/dev-ssh.sh` only. Never export `DEVICE`, `DEVICE_USER` or `DEVICE_PASS`.
