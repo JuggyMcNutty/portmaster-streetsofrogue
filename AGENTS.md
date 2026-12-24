@@ -46,6 +46,17 @@ The `ida` MCP server (Hex-Rays' official one) is registered in Hermes. Open copi
 `build/ida/` only, never a file inside `gamefiles/`: IDA writes its database beside the file it
 opens. A database holds the code of its binary and is never committed.
 
+The server's entry in `~/.hermes/config.yaml` (`mcp_servers.ida`) carries two variables under
+`env`, and needs both:
+
+- `UV_PROJECT_ENVIRONMENT`: the server's own Python environment, kept outside the plugin's folder.
+- `IDAPYTHON_VENV_EXECUTABLE`: IDA's own Python on this machine is the venv `~/.idapro/venv`,
+  where the plugin's `ida_nexus` is installed. The login profile exports the variable, but Hermes
+  starts an MCP server with a filtered environment that leaves it out. Without it,
+  `open_database` fails with `No module named 'ida_nexus'`.
+
+In a Hermes session the tools are named `mcp__ida__<tool>` (`mcp__ida__open_database`, ...).
+
 ## Commands
 
 ```sh
