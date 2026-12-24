@@ -1,0 +1,66 @@
+#!/bin/sh
+# docker: portmaster-unity's scripts call `docker`; this machine has only the host's rootless
+# podman, reached from the aibox distrobox through distrobox-host-exec. Put this folder first on
+# PATH (tools/env.sh does) and their `docker run/build/image/volume/kill` calls work unchanged.
+#
+# What differs from Docker here, and what this does about it (tests/docker-shim.sh checks each):
+# - An image store of its own ($PMU_PODMAN_ROOT). The scripts pull linux/arm64 images of tags that
+#   other projects on this machine use (debian:bookworm-slim); in the shared store a tag moves to
+#   whichever architecture was pulled last.
+# - SELinux is enforcing on the host: a container cannot touch a bind-mounted folder of the home
+#   directory unless labels are off for it (--security-opt label=disable on run and create).
+# - `--user <uid>:<gid>` (setup-rs/tools/pmu.sh) gets --userns=keep-id: without it rootless podman
+#   maps that uid to a sub-uid that cannot write the bind mounts.
+# - `-e NAME` without a value is filled in here: distrobox-host-exec passes no environment on.
+# - `--cpuset-cpus=<list>` becomes `--cpus=<count>`: the cpuset controller is not delegated to
+#   rootless podman on this host. The container is held to that many cores' time, but still sees
+#   every core (nproc), unlike on Docker.
+# - Unqualified image names resolve at docker.io only: no registry prompt without a terminal.
+set -eu
+ROOT=${PMU_PODMAN_ROOT:-$HOME/.local/share/pmu-podman}
+RUN=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/pmu-podman
+CONF=$ROOT/registries.conf
+mkdir -p "$ROOT/storage"
+[ -f "$CONF" ] || printf 'unqualified-search-registries = ["docker.io"]\nshort-name-mode = "permissive"\n' > "$CONF"
+
+count_cpus() {   # 0-3 -> 4, 0,2 -> 2, 0-1,4 -> 3
+    c=0; rest=$1
+    while [ -n "$rest" ]; do
+        part=${rest%%,*}
+        case $rest in *,*) rest=${rest#*,} ;; *) rest= ;; esac
+        case $part in
+            *-*) c=$((c + ${part#*-} - ${part%-*} + 1)) ;;
+            *) c=$((c + 1)) ;;
+        esac
+    done
+    echo "$c"
+}
+
+[ $# -gt 0 ] || { echo "usage: docker <podman command> [args...]" >&2; exit 2; }
+sub=$1; shift
+keep=; prev=; s=; v=; n=$#
+while [ "$n" -gt 0 ]; do
+    a=$1; shift; n=$((n - 1))
+    case $a in
+        --user|--user=*|-u) keep=1 ;;
+        --cpuset-cpus=*) a=--cpus=$(count_cpus "${a#--cpuset-cpus=}") ;;
+    esac
+    case $prev in
+        -e|--env)
+            case $a in
+                *=*|''|[0-9]*|*[!A-Za-z0-9_]*) ;;
+                *) eval "s=\${$a+set}; v=\${$a-}"; [ -z "$s" ] || a="$a=$v" ;;
+            esac ;;
+    esac
+    set -- "$@" "$a"
+    prev=$a
+done
+case $sub in
+    run|create)
+        [ -z "$keep" ] || set -- --userns=keep-id "$@"
+        set -- --security-opt label=disable "$@" ;;
+esac
+
+host=
+command -v distrobox-host-exec >/dev/null 2>&1 && [ -e /run/.containerenv ] && host=distrobox-host-exec
+exec $host env CONTAINERS_REGISTRIES_CONF="$CONF" podman --root "$ROOT/storage" --runroot "$RUN" "$sub" "$@"
