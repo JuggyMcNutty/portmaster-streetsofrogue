@@ -1,0 +1,5 @@
+# The portmaster-unity commit this port is built and tested with (tools/bootstrap.sh checks it out
+# into deps/portmaster-unity). To move it: put the new commit here, run tools/bootstrap.sh, build
+# again (README.md, "Build"), run tests/run.sh and the rehearsal, then commit this file.
+PMUNITY_URL=https://github.com/wild1walker/portmaster-unity.git
+PMUNITY_COMMIT=aeb1439a7209b8cff6427bd15dc6b49b517ec58b
