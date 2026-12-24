@@ -88,6 +88,9 @@ exFAT keeps no Unix permissions and ignores letter case: every file is executabl
   (`platform-gpu`), with no connector. Nothing here does KMS; `/dev/dri/renderD128` is open to all.
 - `/sys/class/disp/disp`: Allwinner's display engine. No `/sys/class/backlight`.
 - PortMaster reports 1280x720, 60 Hz, orientation 0.
+- `ua_host` reads 63.05 Hz from the mode's timings. The game's frames reach the panel in steps of
+  about 16.8 ms (medians of 50.4 and 101.0 ms for three and six steps, 2026-12-24), which is
+  59.5 Hz. That is derived from frame times, not measured at the panel.
 
 ## GPU and graphics libraries (measured)
 
@@ -100,6 +103,10 @@ exFAT keeps no Unix permissions and ignores letter case: every file is executabl
   framebuffer and presents the whole screen itself. There is no X11, Wayland or GBM.
 - Vulkan: the two libraries are there and PortMaster lists `vulkan` among the device's
   capabilities; there is no ICD folder (`/usr/share/vulkan`, `/etc/vulkan`).
+- Unity's player lists over a hundred OpenGL ES extensions on this driver (its start in
+  `log.txt`), among them `GL_KHR_texture_compression_astc_ldr`,
+  `GL_IMG_texture_compression_pvrtc` and `pvrtc2`, `GL_OES_compressed_ETC1_RGB8_texture`,
+  `GL_EXT_shader_framebuffer_fetch` and `GL_EXT_buffer_storage`. ETC2 is part of OpenGL ES 3.
 
 ## System libraries (measured)
 
@@ -153,9 +160,13 @@ One ALSA card, `audiocodec` (`SUNXI-CODEC sun50iw10codec`), one playback and one
   afterwards. spruceOS's own scripts write lines of the form
   `"/mnt/SDCARD/Emu/<SYSTEM>/../../spruce/scripts/emu/standard_launch.sh" "<the game's file>"`, and
   `standard_launch.sh` has a `PORTS` branch that runs a port's script (`run_port`). The line for a
-  port follows from those two; `tools/tsp-launch.sh` writes it, and it has not been run yet.
+  port follows from those two; `tools/tsp-launch.sh` writes it, and started the port that way on
+  2026-12-24: the game then has cores 0 to 3 at 1.8 GHz with `performance`, and the menu's mode
+  is back a little after the game ends.
 - Tools on the SSH `PATH`: bash, python3, busybox 1.36.1, unzip, tar, gzip, xz, 7zr, rsync, curl,
-  wget. Not there: zstd, strace, gdb, gdbserver, readelf, taskset.
+  wget, md5sum, hexdump. Not there: zstd, strace, gdb, gdbserver, readelf, taskset, `cksum` and
+  `stat` (busybox has both as applets). A port's script that calls `cksum` gets
+  `command not found`.
 
 ## What this means for the port
 
@@ -192,11 +203,24 @@ One ALSA card, `audiocodec` (`SUNXI-CODEC sun50iw10codec`), one playback and one
 - spruceOS's shutdown ends a port's game with SIGKILL: what a game saves only on a clean exit is
   lost.
 
+## Streets of Rogue on it (measured 2026-12-24)
+
+From the first launches, started as the menu starts a port. `docs/PORTLOG.md` has the profile.
+
+- The first-launch setup takes 3 min 47 s from GOG's installer. The port's folder is 443 MB
+  afterwards.
+- Frame rate: 9.9 a second at the game's first screen, untouched; 19.2 to 19.5 in a floor
+  (`[fps]` lines of 10 s each, over two minutes).
+- The game's process holds 1.1 GB in play (`rss 1091 MB` to `1131 MB`); 1.5 GB of the 2,985 MB
+  are still available.
+- Temperature: 61 C at the first screen three minutes after the start, 73 C after seven minutes
+  with a floor in play, 50 C back in the menu.
+
 ## Not measured yet
 
 | What | How | Why it matters |
 |---|---|---|
-| OpenGL ES extensions (ASTC, ETC2, framebuffer fetch), the largest texture | portmaster-unity's `egltest` (`runtime/host/egltest.c`, built with the runtime), run on the device | which texture format the setup converts to |
+| The largest texture | portmaster-unity's `egltest` (`runtime/host/egltest.c`, built with the runtime), run on the device | the setup's log names no texture conversion for this game |
 | Whether every converted shader compiles on this driver | its `shadercheck` (`runtime/host/shadercheck.c`) | magenta or missing objects |
 | Vulkan's device properties | not needed for this port (the player runs on OpenGL ES) | none today |
-| The port's frame rate, memory and temperature in play | `UA_FPS=5` in `log.txt` | the port's settings |
+| Frame rate, memory and temperature over a ten-minute session through several floors | the `[fps]` lines of `log.txt` | the Smart Pro's result for the port |

@@ -266,3 +266,22 @@ asmpatch --survey:
     -> StreamingAssets read with System.IO: android-data --streaming-assets both (asmpatch streaming-assets), or loose (streaming-assets-all)
     -> files read or written at Application.dataPath: on Android that is the APK/OBB file; android-data --data-path (asmpatch data-path) gives those reads Game_Data/ beside the APK, with the data folder's own files
 ```
+
+## What the first runs on the handheld add (2026-12-24)
+
+From the logs and two profiles of the TrimUI Smart Pro (`docs/PORTLOG.md`):
+
+- The game starts and plays without Steam and without GOG Galaxy's library. The logs show no
+  call into Epic's SDK.
+- `GalaxyManager.Update` asks GOG Galaxy's library every frame and logs the same
+  `DllNotFoundException` every frame. That costs under 1.5 ms a frame on the handheld and writes
+  6.5 MB of log in 8 minutes. Neither copy ships the library, so a Linux PC runs the same code
+  (not observed there).
+- The game draws with a 2D lighting system of its own (`Light2D.LightingSystem`: its
+  `RenderObstacles`, `RenderLightSources` and `RenderAmbientLight` run every frame) and with
+  image effects. On the main thread the lighting system is on the stack in up to an eighth of
+  the samples in play.
+- The code names a Graphics page in the Settings with a resolution, a VSync, a lighting and a
+  screen-shake choice (`ResolutionButton`, `VSyncButton`, `LightingButton`, `ChangeLightingType`,
+  `ScreenShakeButton` in `Assembly-CSharp.dll`). What each does on the handheld is not measured.
+- The game asks for `vSyncCount 1` and no frame-rate target (`targetFrameRate -1`).
