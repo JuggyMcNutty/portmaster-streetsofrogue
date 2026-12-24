@@ -1,0 +1,22 @@
+# Nothing of the game, of Unity or of what is built from them ever enters this repository.
+/gamefiles/
+/goggamefiles/
+/donors/
+/deps/
+/build/
+/work/
+*.apk
+*.obb
+*.assets
+*.resS
+*.resource
+*.dll
+*.so
+# IDA databases hold the code of the binaries they were made from.
+*.i64
+*.idb
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
