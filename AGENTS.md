@@ -140,6 +140,31 @@ A donor took under a minute to build. The builds make `~/.gradle` (364 MB) and
 - spruceOS has no `cksum`, so the launcher's learning run happens once and never again
   (`docs/PORTLOG.md`). The plan's Task 4.9 expects one after the second setup: there is none.
 
+## Runs without hands (`tools/tsp-scn.sh`)
+
+A run that needs nobody at the handheld: started as the menu starts it, ended by the game itself
+after a set time, measured with no login in between.
+
+```sh
+tools/tsp-scn.sh run title-90 90 --data base --shots "80"     # make, start, wait, fetch
+tools/fps-sum.sh build/scn/title-90/run.log 30 80             # the frame rate between two times
+tools/tsp-scn.sh clean                                        # the runs' data folders off the card
+```
+
+- **The player's saves and settings are never written.** A run plays in its own data folder on the
+  card, `streetsofrogue/.scn/<name>`, a copy of the player's made at the first run of that name
+  (`UA_DATA_DIR`). It is kept, so a later run finds what an earlier one set in the game's menus.
+- **The run's settings** go in through a generated `port.env`, as for the profiler above; the
+  handheld's side (`tools/tsp-scn-device.sh`) refuses unless the card's `port.env` is the tracked
+  one, and a watcher left there puts it back when the game ends, connection or not.
+- **Buttons** are `--presses`, in `UA_INPUT_SCRIPT`'s syntax: they reach only the game, never the
+  menu. **Screenshots** are `--shots`: each costs a frame, so keep them out of the seconds measured.
+- **The end** is `UA_LEARN_SECS`: the game quits as on SIGTERM, status 0. `/tmp/scn.done` on the
+  handheld says `self`, `stopped` (it had to be ended) or `no-start`.
+- `tests/tsp-scn.sh` proves both sides against a fake card. **On the handheld itself it has not run
+  yet** (2026-12-24: the handheld was off the network); its first run there is the proof under
+  busybox.
+
 ## Commands
 
 ```sh
