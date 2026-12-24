@@ -80,6 +80,9 @@ one.
 exFAT keeps no Unix permissions and ignores letter case: every file is executable, and
 `Roms/ports` is `Roms/PORTS`.
 
+Writing to the card over Wi-Fi and SSH (2026-12-24, `cat` into a file there): 39.6 MB in 15 s,
+and 164.9 MB in 60 s with its `md5sum` on the handheld included. That is about 2.7 MB a second.
+
 ## Display (measured)
 
 - `/sys/class/graphics/fb0`: mode `U:1280x720p-63`, 32 bits a pixel, stride 5120 bytes, virtual
