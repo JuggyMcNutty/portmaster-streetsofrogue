@@ -25,12 +25,22 @@ t "the whole log: status 0, one row for each of the four windows, under one head
       echo "$out" | sed -n '1p' | grep -q 'fps' || echo "no heading: $(echo "$out" | sed -n '1p')" )"
 t "the whole log: a row carries the window's end, rate, average, median, 90th, 99th, worst, frames and memory" \
   "$( echo "$out" | grep -q -E '^ *30 +20\.0 +50\.0 +50\.0 +60\.0 +70\.0 +80\.0 +200 +810$' || echo "the 30 s row: $(echo "$out" | grep -E '^ *30 ')" )"
-t "the whole log: the last line sums it up (569 frames in 40 s, the windows' median of medians, the worst frame)" \
-  "$( [ "$(echo "$out" | tail -n 1)" = "0 to 40 s: 4 windows, 569 frames in 40 s = 14.2 fps; median frame 76.0 ms (the middle of the windows' medians), worst 691.3 ms" ] || echo "the last line: $(echo "$out" | tail -n 1)" )"
+t "the whole log: the last line sums it up (569 frames in 40.0 s, the windows' median of medians, the worst frame)" \
+  "$( [ "$(echo "$out" | tail -n 1)" = "0 to 40 s: 4 windows, 569 frames in 40.0 s = 14.2 fps; median frame 76.0 ms (the middle of the windows' medians), worst 691.3 ms" ] || echo "the last line: $(echo "$out" | tail -n 1)" )"
 out=$(sh "$S" "$W/log" 20 40 2>&1); rc=$?
 t "from 20 to 40 s: only the windows that end after 20 s and by 40 s" \
   "$( [ "$rc" = 0 ] || echo "status $rc"; [ "$(echo "$out" | grep -c -E '^ *[0-9]+ +[0-9.]+ ')" = 2 ] || echo "rows: $out"
-      [ "$(echo "$out" | tail -n 1)" = "20 to 40 s: 2 windows, 390 frames in 20 s = 19.5 fps; median frame 50.5 ms (the middle of the windows' medians), worst 90.0 ms" ] || echo "the last line: $(echo "$out" | tail -n 1)" )"
+      [ "$(echo "$out" | tail -n 1)" = "20 to 40 s: 2 windows, 390 frames in 20.0 s = 19.5 fps; median frame 50.5 ms (the middle of the windows' medians), worst 90.0 ms" ] || echo "the last line: $(echo "$out" | tail -n 1)" )"
+# ua_host prints a window's end in whole seconds, and now and then the count steps by 11 where
+# the window was 10 s long: the time summed up is the frames' own (frames x their average)
+cat > "$W/step" <<'EOF'
+[fps] 29.9 fps, frame 33.4 avg / 40.0 p99 / 44.0 worst ms, late 0 hitch 0, gc 0 heap 160 MB (300 frames, 900 total, 160 s) rss 999 MB, p50 33.7 p90 35.0 ms
+[fps] 29.9 fps, frame 33.4 avg / 40.0 p99 / 44.0 worst ms, late 0 hitch 0, gc 0 heap 160 MB (300 frames, 1200 total, 171 s) rss 999 MB, p50 33.7 p90 35.0 ms
+[fps] 29.9 fps, frame 33.4 avg / 40.0 p99 / 44.0 worst ms, late 0 hitch 0, gc 0 heap 160 MB (300 frames, 1500 total, 181 s) rss 999 MB, p50 33.7 p90 35.0 ms
+EOF
+out=$(sh "$S" "$W/step" 160 181 2>&1)
+t "a window whose printed end steps by 11 s: the rate is the frames' own, 29.9, not 600 frames in 21 s" \
+  "$( [ "$(echo "$out" | tail -n 1)" = "160 to 181 s: 2 windows, 600 frames in 20.0 s = 29.9 fps; median frame 33.7 ms (the middle of the windows' medians), worst 44.0 ms" ] || echo "the last line: $(echo "$out" | tail -n 1)" )"
 echo "[host] nothing else" > "$W/empty"
 out=$(sh "$S" "$W/empty" 2>&1); rc=$?
 t "a log without such lines: said so, with a status that is not 0" "$( [ "$rc" != 0 ] || echo "status 0"; echo "$out" | grep -q 'no \[fps\] line' || echo "output: $out" )"

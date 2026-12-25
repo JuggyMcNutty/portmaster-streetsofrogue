@@ -22,11 +22,13 @@ awk -v from="${2:-0}" -v to="${3:-0}" '
         else if ($i == "p90") p90 = $(i + 1)
     }
     seen++
-    start = last; last = secs + 0
+    last = secs + 0
     if (last <= from + 0 || (to + 0 > 0 && last > to + 0)) next
     if (!n) printf "%5s %6s %7s %7s %7s %7s %7s %7s %7s\n", "s", "fps", "avg ms", "p50", "p90", "p99", "worst", "frames", "rss MB"
     printf "%5s %6s %7s %7s %7s %7s %7s %7s %7s\n", secs, fps, avg, p50, p90, p99, worst, frames, rss
-    n++; f += frames; d += last - start; if (worst + 0 > w) w = worst + 0
+    # the time summed up is the frames own (their number by their average): the window ends above
+    # are whole seconds, and now and then step by 11 where a window was 10 s long
+    n++; f += frames; d += frames * avg / 1000; if (worst + 0 > w) w = worst + 0
     med[n] = p50 + 0; end = last
 }
 END {
@@ -34,6 +36,6 @@ END {
     if (!n) { printf "fps-sum.sh: no window ends after %s s%s\n", from, (to + 0 > 0 ? " and by " to " s" : ""); exit 1 }
     for (i = 2; i <= n; i++) { v = med[i]; for (j = i - 1; j >= 1 && med[j] > v; j--) med[j + 1] = med[j]; med[j + 1] = v }
     m = (n % 2) ? med[(n + 1) / 2] : (med[n / 2] + med[n / 2 + 1]) / 2
-    printf "%s to %s s: %d windows, %d frames in %d s = %.1f fps; median frame %.1f ms (the middle of the windows%s medians), worst %.1f ms\n",
+    printf "%s to %s s: %d windows, %d frames in %.1f s = %.1f fps; median frame %.1f ms (the middle of the windows%s medians), worst %.1f ms\n",
         from, end, n, f, d, f / d, m, "\047", w
 }' "$log"
