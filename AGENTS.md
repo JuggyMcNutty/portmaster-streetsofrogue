@@ -38,6 +38,13 @@ does to a port, and what a report still needs. Check every line cited there agai
 before it is committed. Nothing in that file is reported until the port is done and the owner
 says so (rule 6).
 
+A fix prepared for upstream is a branch in the checkout, named in its entry: so far
+`thread-exit-2022.3`, entry 12. `deps/` is not tracked, so the entry says enough to make the
+branch again. What is built from such a branch is kept aside (`build/mono64-thread-exit/`,
+`build/streetsofrogue-thread-exit.zip`), and the checkout and `build/mono64/out` go back to the
+pinned state before anything else is built: `port/out/` holds the pinned package only, and no
+build from a branch goes onto the handheld before the owner has said yes.
+
 ## The handheld (TrimUI Smart Pro, spruceOS)
 
 - Reach it through `tools/dev-ssh.sh` only. Never export `DEVICE`, `DEVICE_USER` or `DEVICE_PASS`.
@@ -175,8 +182,25 @@ tools/tsp-scn.sh clean                                        # the runs' data f
   Resolution (1280x720 only), Full Screen Mode, Monitor Select, Lighting Type (Full, Medium, None;
   after a restart), VSync (On, Off), Hardware Cursor, Reset Defaults, Done.
 - **A steady scene with no hands**: the Home Base, standing still. From the title it is Start
-  Game, Home Base, 1 Player. Stepped through by hand on 2026-12-24 it held 15.3 fps in every 10 s
-  window, with the settings the game starts with.
+  Game, Home Base, 1 Player: `--presses "86:a 89:down 92:a 95:a"`, measured from 110 to 180 s.
+  It keeps one frame time for minutes. `docs/PORTLOG.md` has the rates (2026-12-25).
+- **A floor with no hands**: `--presses "86:a 89:a 92:a 140:a"` is Start Game, Quick-Start,
+  1 Player and, at the character screen, Accept Choice. Floor 1-1, a new one in every run, stands
+  from 150 s on (160 s with Lighting Type Full). `170@8:lleft~2 172@8:lup~2 174@8:lright~2
+  176@8:ldown~2` then walks the character in a square with the left stick.
+- **In a level** `start` opens the pause menu: Resume Game, End Run, Main Menu, Settings, Give
+  Feedback, Quit. Main Menu asks Yes or No, with the cursor on No.
+- **The way back to the main menu crashes the game** (`docs/PORTLOG.md`, 2026-12-25) for as long
+  as the port's Mono lacks upstream's thread-exit patch: a run that takes it ends `stopped`, with
+  status 137. Closing the Graphics menu after a change of Lighting Type is such a way, and the
+  new setting is kept all the same. The data folders `light-medium` and `light-none` were made
+  so: `60:down 62:a 64:down 66:down 68:a 70:down 72:down 74:down 76:right 84:b 87:b`, with a
+  second `right` at 78 s for None, in a run of 100 s. `none-vsoff` has None and VSync Off
+  (`80:down 82:right` more).
+- **A screenshot is the game's frame, not the panel's picture.** At a render size
+  (`UA_RENDER_SIZE`) it is a cut-out of the scaled picture, at 640x360 its bottom left quarter
+  (`docs/UPSTREAM.md`, 13). Read the panel from `/dev/fb0` at its pan line instead, with the game
+  stopped for the read (`kill -STOP`, then `-CONT`), and never while a run is measured.
 - To map a menu, step through a long run with a press and a screenshot at a time (upstream's
   `tools/device/drive.sh` shows how: `input.req`, then `shot.req`). Every step is a login, so
   never while measuring.

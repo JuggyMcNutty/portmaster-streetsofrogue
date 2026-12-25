@@ -5,8 +5,8 @@ done. **Nothing in this file has been reported.** Sending a report or a pull req
 owner's (`AGENTS.md`, rule 6).
 
 Upstream is pinned at `aeb1439a7209b8cff6427bd15dc6b49b517ec58b` (`deps.lock`); every file and
-line below is of that commit. The logs named are under `build/device/`, which git ignores: they
-are on the porter's machine only, and a report has to carry its lines itself.
+line below is of that commit. The logs named are under `build/device/` and `build/scn/`, which
+git ignores: they are on the porter's machine only, and a report has to carry its lines itself.
 
 Add an entry when something is found, not afterwards: the date, the log's own line, upstream's
 file and line, what it does to a port, and what a report still needs.
@@ -24,6 +24,9 @@ file and line, what it does to a port, and what a report still needs.
 | 9 | `plugins.md` says GOG builds catch Galaxy's failures; this one does not | a note for its docs |
 | 10 | The Mono a port ships is built from a branch's head, not a pinned commit | a note |
 | 11 | The frame steps on the Smart Pro are 16.8 ms, `ua_host` reads 63.05 Hz | to be checked first |
+| 12 | The 2022.3 Mono is built without the `thread-exit` patch: a thread that ends crashes the game | a contribution; a branch has the patch, built and rehearsed, not run on the handheld |
+| 13 | `shot.req` at a render size on this handheld saves a quarter of the scaled picture | ready to report; cause not read |
+| 14 | Neither `UA_SWAP_INTERVAL=0` nor `UA_FB_FLIP=mailbox` lifts the wait for the display's step on the Smart Pro | a gap in the docs; ready to report |
 
 ## 1. The learning run's stamp needs `cksum` and `stat`
 
@@ -67,6 +70,11 @@ file and line, what it does to a port, and what a report still needs.
 - **Effect**: in play the render thread has Unity's `DataBufferGLES::Unmap` on its stack in 18 %
   of its samples, the driver's `glUnmapBuffer` under it, and spends 2.8 ms of a 52 ms frame
   under ua_host's `w_MapBufferRange` (the play recording, summarised in `build/device/prof/`).
+  2026-12-25, with the game's Lighting Type None (`build/scn/prof-walk-none/`): the render
+  thread is on a CPU for 21.3 ms of each 33.7 ms frame, and 49.9 % of those samples are in libc,
+  27.5 % at four addresses of one loop (`libc-2.33.so+0x832b8` to `+0x832d4`, not resolved to a
+  name here). A trace of a floor at None counts 377 KB of buffer uploads a frame
+  (`build/scn/trace-none/`).
 - **Still needed**: with which target and usage Unity 2022.3.60f1 sizes its dynamic buffers on
   this driver (a guess, not checked: through `GL_COPY_WRITE_BUFFER`).
 
@@ -140,3 +148,80 @@ file and line, what it does to a port, and what a report still needs.
   times sit at 50.4 ms and 101.0 ms, three and six steps of 16.8 ms (59.5 Hz).
 - **Still needed**: the panel's real refresh, measured, and whether `ua_host` uses the 63.05
   anywhere it matters. Not a finding yet.
+
+## 12. The 2022.3 Mono is built without the `thread-exit` patch
+
+- **Seen** 2026-12-25, three times in three tries at the game's way back to its main menu:
+  `build/scn/set-none/run.log` and `set-medium/run.log` (the Graphics menu closed after its
+  Lighting Type was changed: the game goes back by itself) and `explore-quit/run.log` (the pause
+  menu's Main Menu, then Yes). Each time the game logs `LoadLevel:QuitToMainMenuClearStuff()` and
+  `SessionData:ClearData()`, and then, here from the first run,
+  `E/CRASH(8572): signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr --------`, pid 8427, tid
+  8572, name UnityMain, in a thread's exit:
+
+  ```
+  #00 pc 00000000002baadc  libmonobdwgc-2.0.so
+  #01 pc 00000000002c56fc  libmonobdwgc-2.0.so (GC_destroy_thread_local+68)
+  #02 pc 00000000002c91cc  libmonobdwgc-2.0.so (GC_unregister_my_thread_inner+20)
+  #03 pc 00000000002d1e60  libmonobdwgc-2.0.so (GC_thread_exit_proc+80)
+  #04 pc 00000000002d37b8  libmonobdwgc-2.0.so (GC_inner_start_routine+208)
+  ```
+
+  x2, x4, x5 and x7 hold 0x1000, bdwgc's `HBLKSIZE`. The second run has the same five frames in
+  a thread again named UnityMain (tid 26842 of pid 26703), the third in `Pathfinding Thr` (tid
+  30708 of pid 30572). The process does not end, and the picture stands until the game is
+  killed. All three logs have `[fj] up: Timeout while trying to pause the Unity Engine.`, the
+  first two also `UnityMain did not exit within 4 s`. In the third run SIGTERM had not ended it
+  after 7 s; SIGKILL did. The library's build id is `dda3246d42ff64adacc19a0c06c201ea28c8e5ef`.
+- **Upstream** knows this crash on other lines. `docs/mono-arm64.md:1153-1167`: "a managed thread
+  that ends crashed our 6000.0 runtime (... `GC_destroy_thread_local` in `return_single_freelist`,
+  at the thread's exit)", "unregistered it a second time and walked the markers", and "The 2021.3
+  line has the same thread-local lists ... `thread-exit-2021.3.patch` (the same hunk) fixed it".
+  `tools/mono64/patches/` has the patch for 2017.4, 2021.3 and 6000.0.
+  `tools/mono64/build-mono.sh:160` copies `thread-exit-$LINE.patch` only where that file exists,
+  so `unity-2022.3-mbe` is built without it.
+- **Effect**: every way back to the main menu that was tried ends the session with a picture
+  that stands still. Upstream's own words are "any game that ends a `Thread` would".
+- **For a contribution**: `thread-exit-2022.3.patch`, the same hunk. Upstream's 2021.3 patch fits
+  the 2022.3 tree as it is (`patch -p1 --dry-run` on `external/bdwgc/pthread_support.c`, line
+  1538, status 0). It is the one commit of the branch `thread-exit-2022.3` in this project's
+  checkout (`24b96a9`: the 2021.3 file under the 2022.3 name, not a byte changed).
+  `build-mono.sh 2022.3.60f1` on that branch gives a `libmonobdwgc-2.0.so` of the same size with
+  the build id `7b25ce323a3943e1d5bcf5ba257324c54e1c9d12`, whose `GC_thread_exit_proc` is 216
+  bytes where it was 192, and a package with it set the game up in the rehearsal (the Steam
+  folder, 297 s). It has not run on the handheld: that the game then reaches its main menu is
+  not proven. A contribution as `docs/llm-port.md`, step 9, wants it also needs the
+  `symptoms.toml` row and its doc line.
+
+## 13. `shot.req` at a render size saves a quarter of the scaled picture
+
+- **Seen** 2026-12-25, `build/scn/look2-rs640/` (`UA_RENDER_SIZE=640x360`). The log:
+  `[fbdev] the EGL driver presents the whole screen itself (host flips before): the render size goes to the GPU scaler`
+  and `[display] render size 640x360, scaled to 1280x720 by the GPU`. The panel shows the whole
+  title screen, scaled up: a dump of `/dev/fb0` at its pan line, read with the game stopped.
+  `shot-1.ppm` is 640x360 and is that dump's bottom-left quarter, pixel for pixel
+  (`magick compare -metric AE -fuzz 6%`: 0 of 230,400 pixels differ; against the whole dump halved:
+  38,335). It is not the game's frame.
+- **Upstream**: `runtime/host/frames.c:150`, `screenshot_as`, reads
+  `gl_ReadPixels(x0, y0, w, h, ...)` from framebuffer 0 with the rectangle `display_frame_rect`
+  gives; the file's header (line 22) calls it "the back buffer being presented".
+- **Effect**: a test that drives a game by its screenshots (`tools/device/drive.sh`) sees a
+  quarter of the screen at a render size on this handheld.
+- **Still needed**: where in the swap that read stands against the scaling on this path. Not read.
+
+## 14. Neither `UA_SWAP_INTERVAL=0` nor `UA_FB_FLIP=mailbox` lifts the wait for the display's step
+
+- **Seen** 2026-12-25, a floor with the game's Lighting Type None, where the GPU and both threads
+  each need 21 to 25 ms a frame (`docs/PORTLOG.md`). As the port is: `[fps] 29.7 fps, frame 33.7
+  avg`, a frame at every second step of 16.8 ms. With `UA_SWAP_INTERVAL=0`
+  (`build/scn/floor-none-si0/`): `[gl] swap interval 0: set`, and the same 29.7 fps with the same
+  median, 33.7 ms. With `UA_FB_FLIP=mailbox` (`build/scn/mailbox-none/`):
+  `[fbdev] 1280x720, 18 buffers (virtual 1280x12960), mailbox flips (tears: a measurement)`, then
+  `[fbdev] the EGL driver presents the whole screen itself (mailbox flips before)`, and again
+  29.7 fps.
+- **Upstream**: `docs/runtime.md:100` gives `mailbox` as the measurement where "the frame rate is
+  what the frames cost", and `docs/runtime.md:200` names it for a driver that "flips at the
+  vblank whatever the interval". On this handheld's path neither does that.
+- **Effect**: what a frame costs without the display's step cannot be measured on the Smart Pro
+  with these two keys.
+- **For a report**: the lines above. Whether it is the driver's limit is upstream's to say.

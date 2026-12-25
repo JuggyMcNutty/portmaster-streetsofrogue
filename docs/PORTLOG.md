@@ -99,3 +99,96 @@ there will be none.
 - `setup-oom-killed`, at `line 113: 15621 Killed  $GPTOKEYB "$LOVE_GPTK"`. A false match: that is
   the shell's notice for the setup screen's own gptokeyb, ended when the setup closes. The
   handheld had 1.5 GB of memory available in play.
+
+## 2026-12-25: the game's own Lighting Type decides the frame rate
+
+Measured in runs without hands (`tools/tsp-scn.sh`): the installed game, on the charger, nobody
+at the pad, each run on its own copy of the player's data. Frames a second and the median frame:
+
+| | Lighting Type Full, as the game starts | Medium | None | Full, drawn at 640x360 |
+|---|---|---|---|---|
+| the title, untouched | 9.9, 100.9 ms | 10.0, 100.5 ms | 9.9, 100.9 ms | 25.9, 33.9 ms |
+| the Home Base, standing still | 15.3, 67.0 ms | 17.4, 52.8 ms | 29.7, 33.7 ms | 19.4, 50.8 ms |
+| Quick-Start's character screen | 12.4, 82.3 ms | | 20.0, 50.4 ms | |
+| floor 1-1, standing still | 19.1, 50.6 ms | | 29.7, 33.6 ms | |
+| floor 1-1, walking in a square | 17.1, 57.8 ms | | 29.6, 33.6 ms | |
+
+Every Quick-Start makes a new floor, so the two floors of a column are not the same one. The
+log's own lines, standing in a floor: `[fps] 19.1 fps, frame 52.4 avg / 74.8 p99 / 80.4 worst ms`
+with Full, `[fps] 29.7 fps, frame 33.7 avg / 39.4 p99 / 40.2 worst ms` with None. Each of the two
+walks at None, of two minutes, had one frame of 0.36 to 0.38 s.
+
+Where the time goes, by portmaster-unity's trace of one frame (`UA_GL_TRACE`, with `glFinish`
+after each pass) and its profiler:
+
+- **With Full the frame is the GPU's.** The Home Base is drawn in 12 passes, and the GPU needs
+  67.2 to 67.6 ms for them: the frame's own 67.1 ms. The pass with the scene's 107 to 118 draws
+  takes 13.7 ms and the last one, to the screen, 7.4 to 7.8 ms. The other ten take 46 ms: one of
+  10 draws into a texture of 392x308 takes 19.0 to 19.2 ms, three over the whole screen 19.4 to
+  19.7 ms together, six small ones 7 ms.
+- **With None the frame is one pass**, straight to the screen: 109 draws in a floor, 21.4 to
+  21.9 ms of the GPU. The two threads need as long: UnityMain is on a CPU for 24.5 ms of each
+  frame and the render thread for 21.3 ms, half of that in libc (a recording of 20 s while
+  walking). All three are over one step of 16.8 ms and under two, so a frame is shown at every
+  second step: 29.7 a second.
+- **The title is slow at every setting.** Its last pass has 424 to 442 draws and takes 78.7 to
+  100.9 ms of the GPU. At a quarter of the pixels (`UA_RENDER_SIZE=640x360`, scaled up by the
+  GPU) it runs at 25.9 fps. The Home Base with Full gains less there: 19.4 for 15.3.
+- **Nothing else moved it.** The game's own VSync set to Off (the host's line at the next start
+  still reads `vSyncCount 1`), `UA_SWAP_INTERVAL=0` (`[gl] swap interval 0: set`) and
+  `UA_FB_FLIP=mailbox` (`[fbdev] the EGL driver presents the whole screen itself (mailbox flips
+  before)`) each left the floor at None at 29.7: a frame at every second step.
+- A screenshot asked for through `shot.req` at a render size is a quarter of the scaled picture
+  (`docs/UPSTREAM.md`, 13). What the panel showed was read from `/dev/fb0`: the whole picture.
+
+No fix is made. The setting is the game's own (Settings, Graphics, Lighting Type; saved at once,
+used from the next start), and changing it runs into the crash of the next entry. Whether the
+port should start with None on this handheld is not decided. Not measured: a busy floor at None,
+which takes someone playing. Sixty frames a second are out of reach here: at None the GPU and
+both threads each need more than one step.
+
+## 2026-12-25: back to the main menu, and the picture stands still
+
+Seen three times in three tries, in runs without hands: twice when the Graphics menu was closed
+with a new Lighting Type, where the game goes back to its main menu by itself, and once through
+the pause menu's Main Menu and Yes. The third run's log: `LoadLevel:QuitToMainMenuClearStuff()`,
+`SessionData:ClearData()`, then
+`E/CRASH(30708): signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr --------` in the thread
+`Pathfinding Thr`, with `GC_thread_exit_proc+80`, `GC_unregister_my_thread_inner+20` and
+`GC_destroy_thread_local+68` of `libmonobdwgc-2.0.so` on its stack. The game does not end. Its
+last picture stays on the screen; SIGTERM had not ended it after 7 s, and SIGKILL did.
+
+The cause: a thread of the game ends, and Mono's collector, as portmaster-unity builds it for the
+2022.3 line, unregisters that thread a second time. Upstream met the same crash on its 6000.0 and
+2021.3 lines and has a patch for each, and none for 2022.3 (`docs/UPSTREAM.md`, 12).
+
+The new Lighting Type is saved before the crash: the next start has it.
+
+No fix in the port: the library is portmaster-unity's, and the plan keeps fixes out of `deps/`.
+Prepared for upstream and not sent: the branch `thread-exit-2022.3` of the checkout, one commit,
+upstream's 2021.3 patch under the 2022.3 name. Mono built from that branch, and a package with
+it, passed the setup's rehearsal. Neither has run on the handheld, so that the patch ends this
+crash here is not proven. Until a fixed Mono is in the port, going back to the main menu ends the
+session: the game has to be ended from outside (the exit hotkey; not tried in this state) and
+started again.
+
+## 2026-12-25: the exception in every frame, and a patch that leaves its call out
+
+`GalaxyManager.Update` calls `GalaxyInstance.ProcessData()` and nothing else. GOG Galaxy's
+library is in neither copy of the game, so the call throws `DllNotFoundException:
+GalaxyCSharpGlue` in every frame: 5,852 times in the 5,679 frames of a five-minute run, where
+35,120 of the log's 50,150 lines name Galaxy.
+
+`port/patch/galaxy-quiet.sh`, an `assembly_patches` row in `port.toml`, turns the five bytes of
+that call into `nop` while the setup converts the game. It changes only the
+`Assembly-CSharp.dll` it knows by its checksum and passes any other through as it is.
+`tests/galaxy-quiet.sh` proves the bytes. In the rehearsal with GOG's installer the setup's log
+says `assembly patch Assembly-CSharp.dll: ok   GalaxyManager.Update: its call into GOG Galaxy's
+absent library left out (5 bytes)`, the built game's `Update` is five `nop` and a `ret`, and the
+IL listings of the games built with and without the patch differ in that method only. The
+rehearsal with the Steam folder has the same line, and its built game is byte for byte the one
+from GOG's installer (it ran with a package that also carried the Mono of the entry above).
+
+It is a patch of the game's code, which the plan leaves to the owner. It is not on the handheld:
+the game installed there is the one of 2026-12-24, without the patch. Without the row in
+`port.toml` the port is as before.
