@@ -12,7 +12,8 @@
 # The watcher needs no connection: it asks for the screenshots (SCN_SHOTS, seconds) and the
 # profiler's recording (SCN_PROF, "<at> <seconds>") at their times, waits for the game to end by
 # itself (the run's port.env sets UA_LEARN_SECS), stops it if it has not SCN_GRACE seconds later,
-# puts the tracked port.env back and writes how the run ended into /tmp/scn.done.
+# puts the tracked port.env back and writes how the run ended into /tmp/scn.done: self, early (it
+# ended before its time, noticed within SCN_SLICE seconds), stopped or no-start.
 set -u
 G=${SCN_G:-/mnt/SDCARD/Roms/PORTS/streetsofrogue}
 T=${SCN_TMP:-/tmp}
@@ -59,16 +60,27 @@ finish() {   # finish <how the run ended>
 }
 i=0; while ! running && [ "$i" -lt "$START_WAIT" ]; do sleep 1; i=$((i + 1)); done
 running || finish no-start
-# the requests in the order of their seconds, each a sleep away from the one before
+# t: the seconds of the run slept so far. Sleeps are slices of SLICE seconds at most, so a game
+# that ends before its time (a crash, a quit) is noticed and port.env is not left as the run's
 t=0
+wait_until() {   # wait_until <second of the run>: returns then, or as soon as the game has ended
+    while [ "$t" -lt "$1" ] && running; do
+        s=$(($1 - t)); [ "$s" -gt "$SLICE" ] && s=$SLICE
+        sleep "$s"; t=$((t + s))
+    done
+}
 for at in $(echo "$SHOTS $PROF_AT" | tr ' ' '\n' | grep . | sort -n | uniq); do
-    [ "$at" -gt "$t" ] && sleep $((at - t)); t=$at
+    wait_until "$at"
     running || break
     for s in $SHOTS; do [ "$s" = "$at" ] && touch "$G/shot.req" && echo "$at s: a screenshot asked for"; done
     [ "$PROF_AT" = "$at" ] && echo "$PROF_SECS" > "$G/prof.req.tmp" && mv "$G/prof.req.tmp" "$G/prof.req" &&
         echo "$at s: a recording of $PROF_SECS s asked for"
 done
-[ "$SECS" -gt "$t" ] && running && sleep $((SECS - t))
+wait_until "$SECS"
+if ! running; then
+    [ "$t" -lt $((SECS - 5)) ] && finish early
+    finish self
+fi
 i=0; while running && [ "$i" -lt "$GRACE" ]; do sleep 1; i=$((i + 1)); done
 running || finish self
 for p in $(pidof ua_host); do kill "$p" 2>/dev/null; done
@@ -83,7 +95,7 @@ mv -f "$G/port.env.scn" "$G/port.env" || { mv -f "$G/port.env.tracked" "$G/port.
 set -- ${SCN_PROF:-}
 export G T
 SECS="$SCN_SECS" SHOTS="${SCN_SHOTS:-}" PROF_AT="${1:-}" PROF_SECS="${2:-}" \
-    START_WAIT="${SCN_START_WAIT:-600}" GRACE="${SCN_GRACE:-60}" \
+    START_WAIT="${SCN_START_WAIT:-600}" GRACE="${SCN_GRACE:-60}" SLICE="${SCN_SLICE:-10}" \
     setsid sh "$T/scn-watch.sh" < /dev/null > "$T/scn-watch.log" 2>&1 &
 printf '"%s" "%s"\n' "$L" "$P" > "$T/cmd_to_run.sh"
 killall MainUI

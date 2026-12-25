@@ -96,7 +96,12 @@ rm -f "$T/cmd_to_run.sh" "$T/scn.done"; printf '%s\nexport UA_LEARN_SECS=2\n' "$
 out=$(arm FAKE_RUN=1 SCN_SECS=1 SCN_FRESH=1); done_wait
 t "asked for a fresh one: the folder is the player's data again" "$( [ ! -e "$G/.scn/v1/mark" ] || echo "the old folder is still there: $out"; [ -e "$G/.scn/v1/external/SavedGame.dat" ] || echo "no copy" )"
 
-# 4. a game that does not end, and one that never starts
+# 4. a game that does not end, one that ends before its time, and one that never starts
+card early; tracked=$(sum "$G/port.env")
+out=$(arm FAKE_RUN=2 SCN_SECS=60 SCN_SLICE=1); done_wait 10
+t "a game that ends long before its time: noticed at once, port.env back, written down as early" \
+  "$( grep -q "^early md5=$tracked\$" "$T/scn.done" 2>/dev/null || echo "scn.done: $(cat "$T/scn.done" 2>&1)"
+      [ "$(sum "$G/port.env")" = "$tracked" ] || echo "port.env is not the tracked one" )"
 card hang; tracked=$(sum "$G/port.env")
 out=$(arm FAKE_RUN=60 SCN_SECS=1 SCN_GRACE=2); done_wait 20
 t "a game still running after its time and the grace: stopped, port.env back, written down as stopped" \

@@ -160,10 +160,26 @@ tools/tsp-scn.sh clean                                        # the runs' data f
 - **Buttons** are `--presses`, in `UA_INPUT_SCRIPT`'s syntax: they reach only the game, never the
   menu. **Screenshots** are `--shots`: each costs a frame, so keep them out of the seconds measured.
 - **The end** is `UA_LEARN_SECS`: the game quits as on SIGTERM, status 0. `/tmp/scn.done` on the
-  handheld says `self`, `stopped` (it had to be ended) or `no-start`.
-- `tests/tsp-scn.sh` proves both sides against a fake card. **On the handheld itself it has not run
-  yet** (2026-12-24: the handheld was off the network); its first run there is the proof under
-  busybox.
+  handheld says `self`, `early` (it ended before its time: a crash, a quit or a kill), `stopped`
+  (it had to be ended) or `no-start`.
+- `tests/tsp-scn.sh` proves both sides against a fake card, and the handheld's side has run under
+  spruceOS's busybox since 2026-12-24 (`docs/PORTLOG.md`).
+- **Times.** The first frame comes 23 s after the start, and both a run's presses and its
+  screenshots count from the start. The title takes the bottom face button from 47 s on but not
+  the d-pad at 45 s: send the first press at 60 s or later, and prove a new script with a
+  screenshot. A 90 s run has 60 s of frame-rate lines.
+- **The game's menus**, by `a` (bottom face button), `b` and the d-pad. Title: Resume Save, Start
+  Game (where the cursor starts), Settings, Credits, Give Feedback, Quit. Start Game: Quick-Start,
+  Home Base, Online, Daily Run, Custom Content; Home Base asks for 1 to 4 players and loads in
+  under 25 s. Settings: Gameplay, Control Setup, Graphics, Audio, Languages, Done. Graphics: Screen
+  Resolution (1280x720 only), Full Screen Mode, Monitor Select, Lighting Type (Full, Medium, None;
+  after a restart), VSync (On, Off), Hardware Cursor, Reset Defaults, Done.
+- **A steady scene with no hands**: the Home Base, standing still. From the title it is Start
+  Game, Home Base, 1 Player. Stepped through by hand on 2026-12-24 it held 15.3 fps in every 10 s
+  window, with the settings the game starts with.
+- To map a menu, step through a long run with a press and a screenshot at a time (upstream's
+  `tools/device/drive.sh` shows how: `input.req`, then `shot.req`). Every step is a login, so
+  never while measuring.
 
 ## Commands
 

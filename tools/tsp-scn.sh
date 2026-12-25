@@ -114,7 +114,7 @@ fetch() {   # fetch <name>
     # one stream: the game's log, the watcher's, the screenshots and the recordings
     "$SSH" -c "cd '$CARD' && { cp /tmp/scn-watch.log scn-watch.log 2>/dev/null || : > scn-watch.log; } && set -- log.txt scn-watch.log && for f in shot-*.ppm prof-*.txt; do [ -f \"\$f\" ] && set -- \"\$@\" \"\$f\"; done; tar -cf - \"\$@\" | gzip -1" > "$S/fetch.tgz" ||
         die "fetching failed: the files are still on the handheld"
-    gzip -dc "$S/fetch.tgz" | tar -xf - -C "$S" || die "what was fetched does not unpack: $S/fetch.tgz"
+    gzip -dc "$S/fetch.tgz" | tar -xmf - -C "$S" || die "what was fetched does not unpack: $S/fetch.tgz"
     [ -s "$S/log.txt" ] || die "no log came: $S/fetch.tgz"
     mv "$S/log.txt" "$S/run.log"; mv "$S/scn-watch.log" "$S/watch.log"; rm -f "$S/fetch.tgz"
     for f in "$S"/shot-*.ppm; do
@@ -127,7 +127,7 @@ fetch() {   # fetch <name>
         *"md5=$(sum "$TRACKED")"*) echo "  the card's port.env is the tracked one again" ;;
         *) echo "tsp-scn.sh: THE CARD'S port.env IS NOT THE TRACKED ONE: put it back before anything else" >&2; return 3 ;;
     esac
-    find "$S" -maxdepth 1 \( -name 'run.log' -o -name 'watch.log' -o -name 'shot-*.png' -o -name 'prof-*.txt' \) -printf '%f ' | sort; echo
+    (cd "$S" && ls run.log watch.log shot-*.png prof-*.txt 2>/dev/null | tr '\n' ' '); echo
     "$ROOT/tools/fps-sum.sh" "$S/run.log" | tail -n 1
     grep -E '^game exited' "$S/run.log" || echo "tsp-scn.sh: the log has no 'game exited' line" >&2
 }
