@@ -5,6 +5,8 @@ Streets of Rogue runs on Unity's 64-bit (arm64) Android player, its own code on 
 with this port: you provide your own copy, and the first launch builds the game from it on the
 handheld.
 
+Thanks to Matt Dabrowski for [Streets of Rogue](http://streetsofrogue.com/).
+
 ## What you need
 
 - **the Linux build of Streets of Rogue (Unity 2022.3.60f1): its folder, the archive it came in (.zip, .7z, .tar.gz) or GOG's installer (.sh).** The setup checks the Unity version it was built with (this port is made
@@ -32,10 +34,12 @@ On a small handheld the game's lighting costs half the frame rate. On the TrimUI
 runs at 15 to 19 frames a second as it starts, and at 30 with Settings, Graphics, Lighting Type
 set to None. The game uses the setting from its next start.
 
-What the port changes: Steam's and Epic's libraries are portmaster-unity's stand-ins, which answer
-as on a PC where neither client runs, and the setup leaves out the game's one call into GOG
-Galaxy's library, which no copy of the game has. The stores' services are not there: no
-achievements, no Workshop, no online play through them.
+What the port changes: it answers the game's Steam calls as a PC without Steam does. Every start
+is told that Steam is not running, and no user, ownership or DLC is faked
+([`steamstub.c`](https://github.com/wild1walker/portmaster-unity/blob/aeb1439a7209b8cff6427bd15dc6b49b517ec58b/runtime/host/steamstub.c)).
+Epic's library is a stand-in too, which gives the game no platform. The setup leaves out the
+game's one call into GOG Galaxy's library, which no copy of the game has. The stores' services
+are not there: no achievements, no Workshop, no online play through them.
 
 ## Controls
 

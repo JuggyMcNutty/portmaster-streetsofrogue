@@ -15,10 +15,13 @@ On a small handheld the game's lighting costs half the frame rate. On the TrimUI
 runs at 15 to 19 frames a second as it starts, and at 30 with Settings, Graphics, Lighting Type
 set to None. The game uses the setting from its next start.
 
-What the port changes: Steam's and Epic's libraries are portmaster-unity's stand-ins, which answer
-as on a PC where neither client runs, and the setup leaves out the game's one call into GOG
-Galaxy's library, which no copy of the game has (`setup/files/galaxy-quiet.sh`). The stores'
-services are not there: no achievements, no Workshop, no online play through them.
+What the port changes: it answers the game's Steam calls as a PC without Steam does. Every start
+is told that Steam is not running, and no user, ownership or DLC is faked
+([`steamstub.c`](https://github.com/wild1walker/portmaster-unity/blob/aeb1439a7209b8cff6427bd15dc6b49b517ec58b/runtime/host/steamstub.c)).
+Epic's library is a stand-in too, which gives the game no platform. The setup leaves out the
+game's one call into GOG Galaxy's library, which no copy of the game has
+(`setup/files/galaxy-quiet.sh`). The stores' services are not there: no achievements, no
+Workshop, no online play through them.
 
 ## Controls
 
@@ -54,6 +57,7 @@ setup-rs/tools/pmu.sh port new streetsofrogue --out <port folder>   # reads <por
 DONORS=<donor folder> setup-rs/tools/pmu.sh port package <port folder>   # -> <port folder>/out/streetsofrogue.zip
 ```
 
-Until portmaster-unity has its thread-exit patch for the 2022.3 line, copy
-`tools/mono64/patches/thread-exit-2021.3.patch` to `thread-exit-2022.3.patch` there before
-`build-mono.sh`. Without it the game freezes on its way back to the main menu.
+Until portmaster-unity has its thread-exit patch for the 2022.3 line, build Mono with the 2021.3
+line's: in the checkout, copy `tools/mono64/patches/thread-exit-2021.3.patch` to
+`tools/mono64/patches/thread-exit-2022.3.patch` before `build-mono.sh`. Without it the game
+freezes on its way back to the main menu.
