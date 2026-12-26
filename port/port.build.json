@@ -140,7 +140,9 @@
   "build": {
    "commands": [],
    "outputs": {},
-   "licenses": {}
+   "licenses": {
+    "LICENSE.streetsofrogue.txt": "../LICENSE"
+   }
   }
  },
  "route": {

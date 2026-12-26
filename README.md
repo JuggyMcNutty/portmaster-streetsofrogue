@@ -71,3 +71,10 @@ for PortMaster's testing channel (`port/testing_thread.txt`), a pull request, an
 to portmaster-unity. Not done: any other handheld or firmware.
 
 The plan is in `.hermes/plans/`. `AGENTS.md` has the rules for working here.
+
+## Licence
+
+This repository's own files (the port's settings, hook and patch, the tools, the tests and the
+docs) are under the MIT licence: `LICENSE`. The package carries other people's work under their
+own licences, each text in its `licenses/` folder: portmaster-unity's runtime and setup tools,
+Unity's Mono, and Unity's Android player inside the two donors. The game is not in it.

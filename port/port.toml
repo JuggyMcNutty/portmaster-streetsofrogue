@@ -145,7 +145,7 @@ own = ["README.md", "streetsofrogue/README.md"]
 [build]
 commands = []
 outputs = {}
-licenses = {}
+licenses = {"LICENSE.streetsofrogue.txt" = "../LICENSE"}
 
 # Questions PortMaster's patcher asks before the setup (each answer is kept for later runs), e.g.:
 # [[questions]]
