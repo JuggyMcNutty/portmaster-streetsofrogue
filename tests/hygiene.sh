@@ -20,5 +20,7 @@ t "shellcheck, the port's scripts (errors)" \
 t "LF line ends in scripts and settings" \
   "$(git ls-files -z | grep -z -E '(\.(sh|ini|toml|txt|lua|env)|^tools/bin/[^/]+)$' | xargs -0 -r grep -l -- "$cr" 2>/dev/null)"
 t "no symlink is tracked (PortMaster ships none)" "$(git ls-files -s | awk '$1 == 120000 { print $4 }')"
+t "no tracked file has a home folder's path (it names a login: write \$HOME)" \
+  "$(git grep -I -n -E '/home/[A-Za-z0-9._-]+' -- . | cut -c1-150)"
 echo "1..$n"
 exit $fail
