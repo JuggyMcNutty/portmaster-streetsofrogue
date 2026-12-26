@@ -28,6 +28,7 @@ the GPU cannot read to ASTC). Nothing is emulated and no engine is reimplemented
 | `tools/bin/docker` | podman behind Docker's name, for portmaster-unity's scripts |
 | `tools/dev-ssh.sh`, `tools/tsp-facts.sh` | the handheld over SSH; its facts |
 | `tools/tsp-launch.sh`, `tools/tsp-threads.sh` | start the port as the menu does; its threads and clocks |
+| `tools/tsp-press-a.sh` | the A button for PortMaster's patcher, when a setup runs with nobody at the handheld |
 | `tools/tsp-scn.sh`, `tools/tsp-scn-device.sh`, `tools/fps-sum.sh` | a run without hands, and its frame rates |
 | `tests/` | `run.sh` (every commit), `docker-shim.sh` (the container engine) |
 | `port/` | the port itself, written by `pmu port new` from `port/port.toml` |
