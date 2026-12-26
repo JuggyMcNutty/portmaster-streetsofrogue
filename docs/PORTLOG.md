@@ -192,3 +192,44 @@ from GOG's installer (it ran with a package that also carried the Mono of the en
 It is a patch of the game's code, which the plan leaves to the owner. It is not on the handheld:
 the game installed there is the one of 2026-12-24, without the patch. Without the row in
 `port.toml` the port is as before.
+
+## 2026-12-25: the second setup on the Smart Pro, from the Steam folder
+
+Not a problem: the record of the second copy (Task 4.9 of the plan), with the owner's yes to the
+patch of the entry above and to a Mono with upstream's thread-exit patch.
+
+- GOG's installer, 2026-12-24: `== 01:28:03 unpacking streets_of_rogue_v99i_83702.sh` to
+  `== 01:31:50 setup finished: 365 MB.` (the first entry).
+- The Steam folder, 2026-12-25, set up over the first as upstream describes: the release
+  unpacked over the port's folder, the folder's 199 files into `gamedata/` (154 s over Wi-Fi,
+  every file's md5 the one here), the marker deleted, the port started as the menu starts it.
+  `== 08:21:32 Unity's Android player 2022.3.60f1, from the port's donors` to
+  `== 08:27:24 setup finished: 891 MB.`, 5 min 52 s; the packing took 5 min 39 s of it.
+  `the game's data: gamedata/StreetsOfRogueLinux_Data`, no unpacking line, `Unity 2022.3.60f1`.
+  The 891 MB count the runs' data folders under `.scn/` (414 MB).
+- The package: built with `deps/portmaster-unity` on the branch `thread-exit-2022.3`
+  (`tools/deps-fix.sh`), 39,598,303 bytes. The setup's log has
+  `assembly patch Assembly-CSharp.dll: ok   GalaxyManager.Update: its call into GOG Galaxy's
+  absent library left out (5 bytes)`.
+- The built game on the card is byte for byte the one both rehearsals built:
+  `StreetsofRogue.apk`, 337,969,041 bytes, md5 `4bcf3fec9e2cd305f5ce21b6d402d135`.
+- No learning run followed, as the entry on `cksum` says.
+- Nobody was at the handheld. PortMaster's patcher waits for A three times: after its greeting,
+  at "Press A to start the patching process", and at "Press A to proceed to Streets of Rogue".
+  The presses went to the pad's input node over SSH (`tools/tsp-press-a.sh` has the three
+  writes that worked; the file itself has run against stand-ins only).
+- Checked without eyes: the first screen is whole, upright and in its colours (a screenshot);
+  the title's menu moves, and the bottom face button opens Start Game (presses through
+  `input.req`); the left stick walks the character (a scripted run). While the title showed, the
+  sound device had a stream running at 48 kHz with its pointer moving
+  (`/proc/asound/card0/pcm0p/sub0/status`). Not checked: what it sounds like, the pad's own
+  buttons, the right stick. `ua_host` and the launcher are the files of the first run, where
+  the owner judged all three.
+- The saves: the three files of `data/external/CloudData` (`GameSettings.dat`,
+  `GameUnlocks.dat`, `SavedGame.dat`) have the same checksums before and after. Elsewhere in
+  `data/`, the game's copy of `Assembly-CSharp.dll` is now the patched one, the PlayerPrefs
+  file changed, and Unity's analytics added 12 files.
+- The Character Pack: `Checking folder for DLC: /mnt/SDCARD/Roms/ports/streetsofrogue/Character
+  Pack/: False`, then `Character Pack DLC not found`. The game looks for a folder
+  `Character Pack` in the port's folder. The Steam folder's own stayed in `gamedata/`, with the
+  Linux player's two files (`docs/UPSTREAM.md`, 15). Nothing was moved.

@@ -24,9 +24,10 @@ file and line, what it does to a port, and what a report still needs.
 | 9 | `plugins.md` says GOG builds catch Galaxy's failures; this one does not | a note for its docs |
 | 10 | The Mono a port ships is built from a branch's head, not a pinned commit | a note |
 | 11 | The frame steps on the Smart Pro are 16.8 ms, `ua_host` reads 63.05 Hz | to be checked first |
-| 12 | The 2022.3 Mono is built without the `thread-exit` patch: a thread that ends crashes the game | a contribution; a branch has the patch, built and rehearsed, not run on the handheld |
+| 12 | The 2022.3 Mono is built without the `thread-exit` patch: a thread that ends crashes the game | a contribution; the patch is proven on the handheld, the row and doc line are still to write |
 | 13 | `shot.req` at a render size on this handheld saves a quarter of the scaled picture | ready to report; cause not read |
 | 14 | Neither `UA_SWAP_INTERVAL=0` nor `UA_FB_FLIP=mailbox` lifts the wait for the display's step on the Smart Pro | a gap in the docs; ready to report |
+| 15 | A setup from a game folder leaves the files beside the data folder in `gamedata/` | ready to report |
 
 ## 1. The learning run's stamp needs `cksum` and `stat`
 
@@ -189,9 +190,13 @@ file and line, what it does to a port, and what a report still needs.
   `build-mono.sh 2022.3.60f1` on that branch gives a `libmonobdwgc-2.0.so` of the same size with
   the build id `7b25ce323a3943e1d5bcf5ba257324c54e1c9d12`, whose `GC_thread_exit_proc` is 216
   bytes where it was 192, and a package with it set the game up in the rehearsal (the Steam
-  folder, 297 s). It has not run on the handheld: that the game then reaches its main menu is
-  not proven. A contribution as `docs/llm-port.md`, step 9, wants it also needs the
-  `symptoms.toml` row and its doc line.
+  folder, 297 s). Proven on the handheld on 2026-12-25, with the owner's yes to that build: the
+  two ways back that crashed now reach the main menu with no `E/CRASH` line, and the runs end by
+  themselves with status 0 (`build/scn/fin-quit/`: the pause menu's Main Menu and Yes, then a
+  second Quick-Start to a second floor; `build/scn/fin-set-medium/`: a new Lighting Type). The
+  port is built on that branch until upstream has the patch (`tools/deps-fix.sh`). A
+  contribution as `docs/llm-port.md`, step 9, wants it also needs the `symptoms.toml` row and
+  its doc line.
 
 ## 13. `shot.req` at a render size saves a quarter of the scaled picture
 
@@ -225,3 +230,20 @@ file and line, what it does to a port, and what a report still needs.
 - **Effect**: what a frame costs without the display's step cannot be measured on the Smart Pro
   with these two keys.
 - **For a report**: the lines above. Whether it is the driver's limit is upstream's to say.
+
+## 15. A setup from a game folder leaves the files beside the data folder in `gamedata/`
+
+- **Seen** 2026-12-25, the second setup on the handheld, from the Steam folder's files copied
+  into `gamedata/` as they lie in it. After `== 08:27:24 setup finished: 891 MB.` the folder
+  still held `Character Pack` (512 KB), `StreetsOfRogueLinux.x86_64` (128 KB) and
+  `UnityPlayer.so` (32,256 KB) beside the port's `PUT_GAME_FILES_HERE.txt`. Only
+  `StreetsOfRogueLinux_Data` was gone.
+- **Upstream**: `setup-rs/templates/mono-arm64/patchscript:423-425`, "the copy of the game the
+  setup used up": it removes the one entry of `gamedata/` that holds the data folder
+  (`rm -rf "${GD:?}/$top"`). With the data folder itself in `gamedata/` that entry is the data
+  folder, and the Linux player beside it stays.
+- **Effect**: 33 MB that nothing reads stay on a player's card when the player copies the
+  folder's contents, not the folder. `tools/port/rehearse.sh:97` copies the folder itself, so
+  its whole copy is that one entry: the rehearsal's `gamedata/` held the placeholder alone
+  afterwards, and does not show this.
+- **For a report**: the lines above.
