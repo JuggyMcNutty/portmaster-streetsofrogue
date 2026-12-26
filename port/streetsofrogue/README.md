@@ -30,10 +30,20 @@ Saves and settings: `ports/streetsofrogue/data/`. PortMaster's exit hotkey quits
 
 ## Controls
 
-The game reads the handheld's pad as a gamepad and keeps its own gamepad controls.
-
 | Button | Action |
 |--|--|
+| Left Stick | Move |
+| Right Stick | Aim |
+| R2 | Attack |
+| L2 | Special ability |
+| B | Interact (hold: extra info) |
+| A | Cancel, quick-use health item |
+| Y | Inventory |
+| X | Missions (hold: teleport to objective) |
+| L1 / R1 | Cycle weapons |
+| D-Pad | Use toolbar items |
+| Select | Character stats |
+| Start | Pause menu |
 | Select + Start | Quit |
 
 ## Licences

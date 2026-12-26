@@ -25,7 +25,7 @@ store = [
   {name = "GOG", gameurl = "https://www.gog.com/en/game/streets_of_rogue", developerurl = "http://streetsofrogue.com/"},
   {name = "Steam", gameurl = "https://store.steampowered.com/app/512900/Streets_of_Rogue/", developerurl = "http://streetsofrogue.com/"}
 ]
-reqs = []
+reqs = ["analog_2"]
 setup_time = "a few minutes"
 exp = false
 ready_marker = ".setup_done"
@@ -56,6 +56,18 @@ description = ""
 # (most have A right, B bottom), one row each, in order: e.g. "D-Pad" = "Move", B = "Jump".
 # PortMaster's exit hotkey (Select + Start) is added. Leave out buttons that do nothing
 [controls]
+"Left Stick" = "Move"
+"Right Stick" = "Aim"
+R2 = "Attack"
+L2 = "Special ability"
+B = "Interact (hold: extra info)"
+A = "Cancel, quick-use health item"
+Y = "Inventory"
+X = "Missions (hold: teleport to objective)"
+"L1 / R1" = "Cycle weapons"
+"D-Pad" = "Use toolbar items"
+Select = "Character stats"
+Start = "Pause menu"
 
 # Unity's Android player: backend/abi; sha256 = {"<file>" = "<hash>"} checked after the setup unpacks
 # it from the port's donors; donors = the donor APKs the release ships in donor/ (written by `port new`
@@ -125,7 +137,7 @@ managed = []
 assembly_patches = [{name = "Assembly-CSharp.dll", command = "sh {setup}/files/galaxy-quiet.sh {managed} {out}", files = ["patch/galaxy-quiet.sh"]}]
 hooks = {}
 extra = []
-own = []
+own = ["README.md"]
 
 # commands `port package` runs in this folder first (env PMUNITY, PORT_SRC, BUILD), the files
 # they make put into the port folder (outputs = {"setup/files/x" = "{build}/x"}), and their licences

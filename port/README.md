@@ -11,12 +11,31 @@ The game runs on Unity's own Android player, through
 route). Saves and settings are in `ports/streetsofrogue/data/`; the game's options are in
 `ports/streetsofrogue/port.env`.
 
-## Controls
+On a small handheld the game's lighting costs half the frame rate. On the TrimUI Smart Pro it
+runs at 15 to 19 frames a second as it starts, and at 30 with Settings, Graphics, Lighting Type
+set to None. The game uses the setting from its next start.
 
-The game reads the handheld's pad as a gamepad and keeps its own gamepad controls.
+What the port changes: Steam's and Epic's libraries are portmaster-unity's stand-ins, which answer
+as on a PC where neither client runs, and the setup leaves out the game's one call into GOG
+Galaxy's library, which no copy of the game has (`setup/files/galaxy-quiet.sh`). The stores'
+services are not there: no achievements, no Workshop, no online play through them.
+
+## Controls
 
 | Button | Action |
 |--|--|
+| Left Stick | Move |
+| Right Stick | Aim |
+| R2 | Attack |
+| L2 | Special ability |
+| B | Interact (hold: extra info) |
+| A | Cancel, quick-use health item |
+| Y | Inventory |
+| X | Missions (hold: teleport to objective) |
+| L1 / R1 | Cycle weapons |
+| D-Pad | Use toolbar items |
+| Select | Character stats |
+| Start | Pause menu |
 | Select + Start | Quit |
 
 ## Compile
@@ -34,3 +53,7 @@ tools/asmpatch/build.sh                                     # asmpatch (.NET 8 S
 setup-rs/tools/pmu.sh port new streetsofrogue --out <port folder>   # reads <port folder>/port.toml
 DONORS=<donor folder> setup-rs/tools/pmu.sh port package <port folder>   # -> <port folder>/out/streetsofrogue.zip
 ```
+
+Until portmaster-unity has its thread-exit patch for the 2022.3 line, copy
+`tools/mono64/patches/thread-exit-2021.3.patch` to `thread-exit-2022.3.patch` there before
+`build-mono.sh`. Without it the game freezes on its way back to the main menu.
