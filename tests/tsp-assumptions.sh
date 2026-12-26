@@ -35,6 +35,6 @@ has "PortMaster's patcher (the first-launch setup's screen)" '^utils: .*patcher\
 has "the patcher's LOVE runtime" '^runtimes: .*love_11\.5'
 has "PortMaster's 7-Zip (the setup unpacks with it)" '^tools: 7zzs\.aarch64 '
 has "an exFAT card (case-blind: Roms/ports is Roms/PORTS)" '^/dev/mmcblk1p1 on /mnt/SDCARD type exfat '
-has "ports start in Performance mode (what the frame rates are measured in)" '"selected": "Performance"'
+has "ports start in Overclock mode, since 2026-12-24 (what the frame rates from then on are measured in)" '"selected": "Overclock"'
 echo "1..$n"
 exit $fail

@@ -1,6 +1,6 @@
 #!/bin/sh
 # tsp-launch.sh: starts the port on the TrimUI Smart Pro as spruceOS's menu starts it, so the game
-# gets the Ports system's CPU mode (four cores, 1.8 GHz) and the menu comes back when it ends.
+# gets the Ports system's CPU mode (four cores at its clock) and the menu comes back when it ends.
 # It runs ON the handheld:   tools/dev-ssh.sh tools/tsp-launch.sh
 # The menu's way: one line in /tmp/cmd_to_run.sh, then MainUI ends and spruce's principal.sh runs
 # the line. Stop the game with Select + Start on the handheld, or:

@@ -3,7 +3,9 @@
 The handheld this port is developed and tested on. Everything under a "Measured" heading was read
 from the device on 2026-12-24 with `tools/tsp-facts.sh`, which changes nothing there.
 `tests/tsp-assumptions.sh` checks the facts the port relies on. Measure again after an update of
-the firmware, spruceOS or PortMaster, and correct this file from the new output:
+the firmware, spruceOS or PortMaster, and correct this file from the new output. It was read again
+on 2026-12-25: the Ports system's CPU mode had been changed in the menu (below), and the ports
+folder now holds this port.
 
 ```sh
 tools/dev-ssh.sh tools/tsp-facts.sh > build/tsp-facts.txt
@@ -37,12 +39,19 @@ session is root with `HOME=/mnt/SDCARD`. Use `tools/dev-ssh.sh`; the address can
   schedutil.
 - In the menu, and so in every SSH session: cores 0 and 3 online, `conservative`, 408 to 1488 MHz.
 - spruceOS's CPU modes (`spruce/scripts/platform/SmartPro.cfg`): Performance is four cores at
-  1.8 GHz (`CPU_PERF_MAX_FREQ=1800000`), Overclock 2.0 GHz, Smart from 1008 MHz. The Ports system
-  is set to **Performance** (`Emu/PORTS/config.json`).
+  1.8 GHz (`CPU_PERF_MAX_FREQ=1800000`), Overclock 2.0 GHz, Smart from 1008 MHz. On this
+  handheld the two differ in that clock only (`set_performance` and `set_overclock` in
+  `spruce/scripts/platform/device_functions/utils/cpu_control_functions.sh`).
+- The Ports system is set to **Overclock** (`Emu/PORTS/config.json`). It was Performance at the
+  first probe. The menu rewrote the file on 2026-12-24 at 12:08, a minute after a session of the
+  game had ended; every start of a port since then has the line
+  `CPU Mode now locked to OVERCLOCK: 0123 @ 2000000` in `Saves/spruce/spruce.log`.
 
 A program started over SSH therefore runs on two slow cores, and one started from the menu on four
-at 1.8 GHz. Frame rates are only measured in runs started as the menu starts them
-(`tools/tsp-launch.sh`).
+at the clock of its system's CPU mode: for a port 2.0 GHz now, 1.8 GHz until that change. Frame
+rates are only measured in runs started as the menu starts them (`tools/tsp-launch.sh`). The mode
+is a setting of the menu's and can change between two days of work: run the probe before a
+series of measurements.
 
 ## Memory (measured)
 
@@ -164,8 +173,9 @@ One ALSA card, `audiocodec` (`SUNXI-CODEC sun50iw10codec`), one playback and one
   `"/mnt/SDCARD/Emu/<SYSTEM>/../../spruce/scripts/emu/standard_launch.sh" "<the game's file>"`, and
   `standard_launch.sh` has a `PORTS` branch that runs a port's script (`run_port`). The line for a
   port follows from those two; `tools/tsp-launch.sh` writes it, and started the port that way on
-  2026-12-24: the game then has cores 0 to 3 at 1.8 GHz with `performance`, and the menu's mode
-  is back a little after the game ends.
+  2026-12-24: the game then has cores 0 to 3 at 1.8 GHz with `performance` (at 2.0 GHz since the
+  Ports system is set to Overclock), and the menu's mode is back about a minute after the game
+  ends.
 - Tools on the SSH `PATH`: bash, python3, busybox 1.36.1, unzip, tar, gzip, xz, 7zr, rsync, curl,
   wget, md5sum, hexdump. Not there: zstd, strace, gdb, gdbserver, readelf, taskset, `cksum` and
   `stat` (busybox has both as applets). A port's script that calls `cksum` gets
@@ -185,7 +195,8 @@ One ALSA card, `audiocodec` (`SUNXI-CODEC sun50iw10codec`), one playback and one
 - **Messages:** `pm_message` is invisible here; only the patcher's screen and PortMaster's error
   card can tell the player something.
 - **Space:** the card has more than 200 GB free; a setup needs about three times the game's 435 MB.
-- **Measuring:** from the menu's launch only, in Performance mode.
+- **Measuring:** from the menu's launch only, in the Ports system's CPU mode: Overclock since
+  2026-12-24. `tools/tsp-perf-clock.sh` gives one run the Performance mode's clock.
 
 ## Known quirks (from earlier projects on this handheld, not measured again here)
 

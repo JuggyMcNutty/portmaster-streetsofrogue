@@ -55,7 +55,9 @@ paragraph go.
 - Never put it to sleep and never run `save_poweroff.sh`. Never inject button presses while the
   menu is in front: A or B there starts whatever is selected.
 - Start the port as the menu does (`tools/tsp-launch.sh`), never by running `ua_host` in the SSH
-  shell: that shell runs on two cores at the menu's clock, the menu's launch on four at 1.8 GHz.
+  shell: that shell runs on two cores at the menu's clock, the menu's launch on four at the clock
+  of the Ports system's CPU mode (2.0 GHz since 2026-12-24, when the menu's setting went from
+  Performance to Overclock).
 - Its shell is busybox: no `find -quit`, no `stat`, no `timeout`, no `nohup`.
 - Tell the user before a run that the screen will show the game, and what you changed on the card.
 
@@ -146,6 +148,14 @@ A donor took under a minute to build. The builds make `~/.gradle` (364 MB) and
   The first use builds `pmu-dev` under emulation: 25 minutes here. Run with no tool's name it
   prints `usage: pmu.sh` and ends with status 2, built all the same.
 - **Threads and clocks**: `tools/dev-ssh.sh tools/tsp-threads.sh` while the game runs.
+- **The CPU mode is the menu's setting, and it changes.** The Ports system went from Performance
+  (1.8 GHz) to Overclock (2.0 GHz) on 2026-12-24, and a day of runs was measured before anyone
+  looked (`docs/PORTLOG.md`, 2026-12-25). Run the probe before a series of measurements
+  (`tools/dev-ssh.sh tools/tsp-facts.sh > build/tsp-facts.txt`, then `tests/run.sh`).
+  `Saves/spruce/spruce.log` on the card has a line `CPU Mode now locked to ...` for every start.
+  For a run at the Performance mode's clock with the setting left alone:
+  `tools/dev-ssh.sh tools/tsp-perf-clock.sh`, once the game runs and before the stretch that is
+  measured. The menu's own mode is back about a minute after the game ends.
 - No SSH command while a recording runs: upstream measured one login at 0.57 CPU-seconds on
   another handheld.
 - spruceOS has no `cksum`, so the launcher's learning run happens once and never again
