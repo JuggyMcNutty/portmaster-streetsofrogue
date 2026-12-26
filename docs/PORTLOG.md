@@ -103,7 +103,8 @@ there will be none.
 ## 2026-12-25: the game's own Lighting Type decides the frame rate
 
 Measured in runs without hands (`tools/tsp-scn.sh`): the installed game, on the charger, nobody
-at the pad, each run on its own copy of the player's data. Frames a second and the median frame:
+at the pad, each run on its own copy of the player's data. The game had four cores at 2.0 GHz,
+as this day's last entry found. Frames a second and the median frame:
 
 | | Lighting Type Full, as the game starts | Medium | None | Full, drawn at 640x360 |
 |---|---|---|---|---|
@@ -172,6 +173,9 @@ crash here is not proven. Until a fixed Mono is in the port, going back to the m
 session: the game has to be ended from outside (the exit hotkey; not tried in this state) and
 started again.
 
+Since the second setup the port has that Mono, with the owner's yes: the entry "both fixes on the
+handheld".
+
 ## 2026-12-25: the exception in every frame, and a patch that leaves its call out
 
 `GalaxyManager.Update` calls `GalaxyInstance.ProcessData()` and nothing else. GOG Galaxy's
@@ -192,6 +196,9 @@ from GOG's installer (it ran with a package that also carried the Mono of the en
 It is a patch of the game's code, which the plan leaves to the owner. It is not on the handheld:
 the game installed there is the one of 2026-12-24, without the patch. Without the row in
 `port.toml` the port is as before.
+
+The owner said yes on 2026-12-25, and the second setup applied it: the entry "both fixes on the
+handheld".
 
 ## 2026-12-25: the second setup on the Smart Pro, from the Steam folder
 
@@ -233,3 +240,103 @@ patch of the entry above and to a Mono with upstream's thread-exit patch.
   Pack/: False`, then `Character Pack DLC not found`. The game looks for a folder
   `Character Pack` in the port's folder. The Steam folder's own stayed in `gamedata/`, with the
   Linux player's two files (`docs/UPSTREAM.md`, 15). Nothing was moved.
+
+## 2026-12-25: both fixes on the handheld
+
+Not a problem: the proof the two entries before the last one were waiting for. Eleven runs
+without hands followed the second setup. Each was ended by the game itself, with status 0 and no
+`E/CRASH` line.
+
+- **Back to the main menu.** `fin-quit`: Quick-Start, floor 1-1, the pause menu's Main Menu and
+  Yes. Twenty seconds later the title's menu is on the screen, and a second Quick-Start from it
+  stands in a second floor at 300 s. `fin-set-medium3`: the Graphics menu closed with Lighting
+  Type changed from Full to Medium. The game loads its first scene again
+  (`------- LOADED SCENE -------` a second time) and, 25 s after the close, shows its Settings
+  menu over the title; it draws on for the 50 s to the run's end. Both ways crashed the game
+  built at the bare pin.
+- **The exception in every frame is gone.** One `DllNotFoundException: GalaxyCSharpGlue` is left
+  in each run, from `GalaxyManager.Init` as the game starts: the game's own try, as on a PC
+  without GOG Galaxy. A five-minute walk logs 3,311 lines and 268 KB where it logged 50,150
+  lines and 5.6 MB.
+- **The frame rates are the ones from before.** The Home Base with Full: 15.3 fps and a median
+  frame of 67.1 ms (15.3 and 67.0 before). A walk in a floor with None: 29.7 fps and 33.7 ms
+  (29.6 and 33.6).
+
+## 2026-12-25: ten minutes in a floor, and the clock this day's runs had
+
+Task 4.8 of the plan asks for ten minutes of play through several floors. Nobody was at the
+handheld, so these are scripted: Quick-Start, then the character walks a square in the first
+room of floor 1-1 from 170 s to the run's end at 700 s. Three runs on the charger, `ten-none`
+and `ten-full2` within a minute of each other, `ten-full` a quarter of an hour before them.
+From 160 s to the end:
+
+| run | Lighting Type | frames a second | median frame | worst frame | the 10 s windows |
+|---|---|---|---|---|---|
+| `ten-full` | Full, as the game starts | 16.0 | 62.5 ms | 114.7 ms | 15.6 to 16.5 fps |
+| `ten-none` | None | 29.7 | 33.7 ms | 65.8 ms | 29.5 to 29.7 fps |
+| `ten-full2` | Full, another floor | 16.7 | 59.0 ms | 118.2 ms | 16.5 to 17.4 fps |
+
+Twenty lines in a row of `ten-full2`, as the launcher asks for one every 10 seconds:
+
+```
+[fps] 16.7 fps, frame 59.8 avg / 78.1 p99 / 83.8 worst ms, late 168 hitch 153, gc 0 heap 256 MB (168 frames, 2066 total, 181 s) rss 1101 MB, p50 58.2 p90 72.2 ms
+[fps] 16.7 fps, frame 60.0 avg / 78.6 p99 / 83.0 worst ms, late 167 hitch 151, gc 0 heap 256 MB (167 frames, 2233 total, 191 s) rss 1101 MB, p50 59.3 p90 71.1 ms
+[fps] 16.7 fps, frame 60.0 avg / 81.4 p99 / 83.5 worst ms, late 167 hitch 161, gc 0 heap 256 MB (167 frames, 2400 total, 201 s) rss 1101 MB, p50 58.7 p90 70.3 ms
+[fps] 16.7 fps, frame 59.8 avg / 75.9 p99 / 81.1 worst ms, late 168 hitch 154, gc 0 heap 256 MB (168 frames, 2568 total, 212 s) rss 1101 MB, p50 58.9 p90 68.8 ms
+[fps] 16.7 fps, frame 59.9 avg / 79.3 p99 / 79.7 worst ms, late 167 hitch 157, gc 0 heap 256 MB (167 frames, 2735 total, 222 s) rss 1101 MB, p50 58.5 p90 69.7 ms
+[fps] 16.7 fps, frame 60.0 avg / 80.9 p99 / 81.1 worst ms, late 167 hitch 157, gc 0 heap 256 MB (167 frames, 2902 total, 232 s) rss 1101 MB, p50 59.0 p90 70.4 ms
+[fps] 16.7 fps, frame 59.9 avg / 79.3 p99 / 89.7 worst ms, late 168 hitch 154, gc 0 heap 256 MB (168 frames, 3070 total, 242 s) rss 1101 MB, p50 57.8 p90 71.6 ms
+[fps] 16.7 fps, frame 59.9 avg / 78.5 p99 / 82.8 worst ms, late 167 hitch 157, gc 0 heap 256 MB (167 frames, 3237 total, 252 s) rss 1101 MB, p50 59.5 p90 69.1 ms
+[fps] 16.7 fps, frame 59.9 avg / 87.3 p99 / 88.6 worst ms, late 167 hitch 159, gc 0 heap 256 MB (167 frames, 3404 total, 262 s) rss 1101 MB, p50 59.0 p90 68.5 ms
+[fps] 16.7 fps, frame 60.0 avg / 76.5 p99 / 77.1 worst ms, late 167 hitch 159, gc 0 heap 256 MB (167 frames, 3571 total, 272 s) rss 1101 MB, p50 59.4 p90 69.7 ms
+[fps] 16.6 fps, frame 60.1 avg / 82.7 p99 / 85.8 worst ms, late 167 hitch 160, gc 0 heap 256 MB (167 frames, 3738 total, 282 s) rss 1101 MB, p50 59.0 p90 68.9 ms
+[fps] 16.7 fps, frame 59.9 avg / 78.0 p99 / 84.9 worst ms, late 168 hitch 160, gc 0 heap 256 MB (168 frames, 3906 total, 292 s) rss 1101 MB, p50 57.9 p90 71.1 ms
+[fps] 16.7 fps, frame 59.8 avg / 80.9 p99 / 86.6 worst ms, late 168 hitch 146, gc 0 heap 256 MB (168 frames, 4074 total, 302 s) rss 1101 MB, p50 59.2 p90 71.7 ms
+[fps] 16.6 fps, frame 60.2 avg / 78.6 p99 / 79.1 worst ms, late 167 hitch 157, gc 0 heap 256 MB (167 frames, 4241 total, 312 s) rss 1101 MB, p50 58.5 p90 72.0 ms
+[fps] 16.7 fps, frame 60.1 avg / 76.6 p99 / 83.2 worst ms, late 167 hitch 164, gc 0 heap 256 MB (167 frames, 4408 total, 322 s) rss 1101 MB, p50 59.0 p90 68.0 ms
+[fps] 16.7 fps, frame 59.8 avg / 78.5 p99 / 78.8 worst ms, late 168 hitch 161, gc 0 heap 256 MB (168 frames, 4576 total, 332 s) rss 1101 MB, p50 58.5 p90 68.3 ms
+[fps] 16.6 fps, frame 60.2 avg / 78.5 p99 / 86.6 worst ms, late 167 hitch 162, gc 0 heap 256 MB (167 frames, 4743 total, 342 s) rss 1101 MB, p50 59.1 p90 69.7 ms
+[fps] 17.4 fps, frame 57.4 avg / 76.2 p99 / 77.4 worst ms, late 175 hitch 141, gc 0 heap 256 MB (175 frames, 4918 total, 352 s) rss 1101 MB, p50 55.3 p90 71.0 ms
+[fps] 16.7 fps, frame 60.0 avg / 80.1 p99 / 83.8 worst ms, late 167 hitch 156, gc 0 heap 256 MB (167 frames, 5085 total, 362 s) rss 1101 MB, p50 58.9 p90 71.2 ms
+[fps] 16.7 fps, frame 60.0 avg / 77.4 p99 / 79.6 worst ms, late 167 hitch 163, gc 0 heap 256 MB (167 frames, 5252 total, 372 s) rss 1101 MB, p50 58.7 p90 69.0 ms
+```
+
+With None, 49 of the 52 lines read `29.7 fps`, two 29.6 and one 29.5.
+
+- **Memory** does not grow in the floor: `rss 1092 MB`, `rss 1061 MB` and `rss 1101 MB` in every
+  line of the three runs from 160 s on, `heap 256 MB`, and no collection of Mono's (`gc 0`).
+  After the third run the handheld had `MemAvailable: 2784216 kB` and `SwapFree: 1047308 kB`.
+- **Temperatures**, CPU, GPU and memory: 65.4, 66.2 and 66.2 C 42 s after `ten-none` ended.
+  77.3, 72.3 and 74.2 C half a minute after `ten-full2`, the second session in a row, and just
+  after the fetch of its log, which heats the CPU's sensor by itself (65.4 to 70.6 C the time
+  before). The handheld throttles from 80 C; no window of a run shows a falling rate. The
+  reading after `ten-full` was taken a quarter of an hour late and says nothing.
+- **Versions**: TrimUI's firmware 1.1.1, spruceOS 4.4.2, PortMaster 2026.12.16-1557.
+- Not done, because it takes someone playing: several floors, a busy floor, a fight.
+
+**The CPU mode was Overclock, not Performance.** The probe, run again for this entry, printed
+`"selected": "Overclock"` for the Ports system where the first probe had `Performance`. The
+menu rewrote `Emu/PORTS/config.json` on 2026-12-24 at 12:08, a minute after the profiled session
+of the entry "10 frames a second at the title, 19 in play" had ended. That entry's numbers are
+therefore of four cores at 1.8 GHz, as it says, and everything measured after it, all of
+2026-12-25, of four cores at 2.0 GHz: `cpu0: 2000000 kHz now, 408000 - 2000000, governor
+performance` in a run of that evening (`tools/tsp-threads.sh`), and
+`CPU Mode now locked to OVERCLOCK: 0123 @ 2000000` in spruceOS's log at each start. Nobody had
+looked: the probe was not run again before the day's measurements, and
+`tests/tsp-assumptions.sh` reads the last probe's output.
+
+Measured again at the Performance mode's clock, spruceOS's own setting for ports: the same walk
+for two minutes, with `scaling_max_freq` set to 1800000 once the game ran
+(`tools/tsp-perf-clock.sh`). The menu's setting was left as it is.
+
+| floor 1-1, walking | four cores at 2.0 GHz | at 1.8 GHz |
+|---|---|---|
+| Lighting Type None | 29.6, 29.7 and 29.7 fps in three floors; 33.6 to 33.7 ms | 29.7 fps, 33.6 ms |
+| Lighting Type Full | 16.0, 16.7 and 17.1 fps in three floors; 57.8 to 62.5 ms | 18.8 fps, 51.8 ms |
+
+The clock moves neither. With None the frame is shown at every second step of the display at
+both clocks. With Full it waits for the GPU, and the floor decides: every Quick-Start makes
+another.
+
+What the port does about the frame rate: its two READMEs say what Lighting Type costs and where
+the setting is. The port starts with the game's own setting, Full.

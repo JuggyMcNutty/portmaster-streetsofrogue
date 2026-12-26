@@ -29,6 +29,7 @@ file and line, what it does to a port, and what a report still needs.
 | 14 | Neither `UA_SWAP_INTERVAL=0` nor `UA_FB_FLIP=mailbox` lifts the wait for the display's step on the Smart Pro | a gap in the docs; ready to report |
 | 15 | A setup from a game folder leaves the files beside the data folder in `gamedata/` | ready to report |
 | 16 | PortMaster's pmcheck ends with three errors a port of the mono-arm64 template cannot clear | ready to report |
+| 17 | `[hitch]` is written for nearly every frame where a game's usual frame is over 50 ms | a note; ready to report |
 
 ## 1. The learning run's stamp needs `cksum` and `stat`
 
@@ -192,9 +193,10 @@ file and line, what it does to a port, and what a report still needs.
   the build id `7b25ce323a3943e1d5bcf5ba257324c54e1c9d12`, whose `GC_thread_exit_proc` is 216
   bytes where it was 192, and a package with it set the game up in the rehearsal (the Steam
   folder, 297 s). Proven on the handheld on 2026-12-25, with the owner's yes to that build: the
-  two ways back that crashed now reach the main menu with no `E/CRASH` line, and the runs end by
-  themselves with status 0 (`build/scn/fin-quit/`: the pause menu's Main Menu and Yes, then a
-  second Quick-Start to a second floor; `build/scn/fin-set-medium/`: a new Lighting Type). The
+  two ways back that crashed now work with no `E/CRASH` line, and the runs end by themselves
+  with status 0 (`build/scn/fin-quit/`: the pause menu's Main Menu and Yes, the title's menu,
+  then a second Quick-Start to a second floor; `build/scn/fin-set-medium3/`: Lighting Type
+  changed from Full to Medium, after which the game shows its Settings menu over the title). The
   port is built on that branch until upstream has the patch (`tools/deps-fix.sh`). A
   contribution as `docs/llm-port.md`, step 9, wants it also needs the `symptoms.toml` row and
   its doc line.
@@ -276,3 +278,17 @@ file and line, what it does to a port, and what a report still needs.
   (`mono-arm64/patchscript:41`, muOS's idle inhibit) are the template's as well.
 - **For a report**: the lines above. PortMaster-New's own `tools/build_release.py --do-check`
   passes the same folder with status 0.
+
+## 17. `[hitch]` lines for nearly every frame where the usual frame is over 50 ms
+
+- **Seen** 2026-12-25, in `build/scn/ten-full/run.log`: 9,842 `[hitch]` lines in 9,923 frames,
+  1.11 MB of the log's 1.28 MB in under twelve minutes. With the game's Lighting Type Full the
+  Smart Pro's median frame in a floor is 59 to 63 ms. With None (`ten-none`, 33.7 ms): 1,225
+  lines in 17,624 frames.
+- **Upstream**: `runtime/host/frames.c:488`,
+  `if (dt > 0.050) { hitch++; hitch_line(dt, t, g_presented); }`; `docs/runtime.md:181-182`
+  (`UA_FPS`, `UA_HITCH_CAUSES`).
+- **Effect**: on a handheld where a game runs under 20 frames a second the line no longer marks
+  a hitch, and it is most of the player's `log.txt`: about 6 MB an hour written to the card.
+- **For a report**: the lines above. An idea, not tried: hold a frame against the window's median
+  instead of 50 ms.
