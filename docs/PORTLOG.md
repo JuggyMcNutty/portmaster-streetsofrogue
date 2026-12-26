@@ -340,3 +340,70 @@ another.
 
 What the port does about the frame rate: its two READMEs say what Lighting Type costs and where
 the setting is. The port starts with the game's own setting, Full.
+
+## 2026-12-26: the Character Pack
+
+The Steam copy has the game's DLC, and the game on the handheld did not: every log had
+`Checking folder for DLC: /mnt/SDCARD/Roms/ports/streetsofrogue/Character Pack/: False` and
+`Character Pack DLC not found`. The pack is one file, `Character Pack/CharacterPack.dat`
+(390,260 bytes), beside the data folder in the game's folder. The game looks for it in the
+folder it runs in, which on the handheld is the port's, and the setup had left it where the
+player put it, in `gamedata/` (`docs/UPSTREAM.md`, 15).
+
+- **The cause, before any fix**: two runs of 150 s to the character screen, each on a new copy of
+  the player's data (`build/scn/dlc-without`, `dlc-with`), the second with the file copied by hand
+  into the port's folder. Its log: `Checking folder for DLC: ...: True` and
+  `Loaded Character Pack DLC (Folder)`. The character screen has 26 characters without the file
+  (three rows of eight and two) and 32 with it.
+- **The fix** is the port's own step at the setup's end, `port/hooks/character-pack.sh`
+  (`port.toml`, `files.hooks`, `post_install`). It copies the player's file to
+  `Character Pack/` in the port's folder: from beside the data folder, from `gamedata/` itself,
+  or out of GOG's installer of the pack, read as a zip and never run. A copy without the pack
+  gets no file. The game's own check is as it was. `tests/character-pack.sh` runs the hook as
+  the setup sources it, with stand-in files (nine cases, written first).
+- **Not tried: GOG's own installer of the pack.** There is none here. The test's installer is
+  made as GOG's are (a script with `MojoSetup` in it and a zip behind it, the file under
+  `data/noarch/game/`); the READMEs say so, and what to do if the pack does not show.
+- **Rehearsed** from both copies (`tools/port/rehearse.sh`, 301 s and 305 s): from the Steam
+  folder the port's folder has the file, byte for byte; from GOG's installer of the game, which
+  has no pack, no folder is made and the setup's log says `the Character Pack: not in this copy
+  of the game`. The built game is the same file as in every rehearsal before
+  (`StreetsofRogue.apk`, md5 `4bcf3fec...`).
+- **On the handheld**, the third setup, from the Steam folder (6 min 17 s, the A button pressed
+  by `tools/tsp-press-a.sh`): `the Character Pack: found in your copy (gamedata/Character
+  Pack/CharacterPack.dat); its file is now where the game looks for it`. The game on the player's
+  own data, left at its title and ended from outside: `Loaded Character Pack DLC (Folder)`, the
+  three save files as they were. A run to the character screen (`build/scn/dlc-setup`): 32
+  characters.
+
+## 2026-12-26: upstream's newer launcher, and what pmcheck says now
+
+Upstream's head (`1d69e78b9147`, 2026-12-24) has a launcher that sets no `HOME` and no SDL
+driver for the learning run: two of the three errors of pmcheck that were the template's
+(`docs/UPSTREAM.md`, 16). The pin moved there (`deps.lock`).
+
+- **Built again**: `ua_host` (`runtime/build.sh`, 7 min in the emulated container), pmu (its
+  script does that by itself) and asmpatch (`tools/asmpatch/build.sh`: `port package` only warns
+  that it is older than its sources, and packs the old one). Unity's Mono is the one built on
+  2026-12-25, with the thread-exit patch (`libmonobdwgc-2.0.so`, md5 `7ee9f903...`).
+- **`port new` changed the launcher alone**, by upstream's own change. asmpatch's thirteen new
+  patches are all opt-in: the setup's log has 26 more lines and nothing else new, each patch
+  named twice as `asmpatch: skip ... (opt-in: ...)`.
+- **`min_glibc`**, the third error, is still upstream's. `port.json` is now the port's own file
+  with `"min_glibc": "2.30"`, what `ua_host` and the Mono bridge ask for.
+- **The package**: `port/out/streetsofrogue.zip`, 40,060,373 bytes, 48 entries, sha256
+  `06a197deb8156c772b09d084deb8d5f7cb45b0b3636315a9fa3af6a641a73bbd`. A second `port package` of
+  the same tree gives the same file, byte for byte.
+- **Rehearsed** from both copies (314 s and 308 s, the two at once): as before, and the built game
+  is still the same file. The pin's move changed nothing in the game that is built.
+- **On the handheld**, the fourth setup, from the Steam folder (6 min 14 s), then the game on the
+  player's data at its title (10.0 fps, the pack loaded, the saves as they were), then a run of
+  345 s on a copy of that data (`build/scn/final-quit`): a floor at 165 s, the pause menu's Main
+  Menu and Yes, the title's menu at 232 s, a second floor at 335 s. It ended by itself with
+  status 0 and no `E/CRASH` line.
+- **pmcheck 0.2.72 now**: `1 errors, 2 warnings, 8 notes` on the zip and `1 errors, 2 warnings,
+  6 notes` with `--pr`. The error is the screenshot: 1280x720, where PortMaster asks for 4:3,
+  captured and neither scaled nor cropped. This handheld's panel is 16:9, so that picture has to
+  come from another handheld. The warnings: the screenshot's 434 KB, and the launcher's
+  `UA_FPS` and learning switches, which are the template's.
+

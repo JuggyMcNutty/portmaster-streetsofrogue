@@ -16,13 +16,18 @@ this project follows step by step.
 
 1. Nothing of the game, of Unity or of a donor is committed, uploaded, attached or pasted anywhere:
    not `gamefiles/`, not `goggamefiles/`, not `donors/`, not a converted file, not an IDA
-   database. `tests/hygiene.sh` checks the tracked files; run `tests/run.sh` before every commit.
+   database. `tests/hygiene.sh` checks the tracked files; run `tests/run.sh` before every commit,
+   with the new files staged (`git add` first): a file git does not track yet is not checked.
 2. No DRM or ownership check is removed or bypassed. Steam and Epic answer "not running" through
    portmaster-unity's stubs, and GOG Galaxy's library is simply absent. If the game then refuses
    to start, stop and tell the user.
 3. Game play never changes: no change to timing, logic, difficulty, controls or saves.
 4. Files that `pmu port new` generates under `port/` are never edited by hand. Change
-   `port/port.toml` or a hook it names, then run `pmu port new` again.
+   `port/port.toml` or a hook it names, then run `pmu port new` again. The port's own files are
+   those `port.toml` lists under `files.own`: the two READMEs, and since 2026-12-26
+   `port/streetsofrogue/port.json`, for its `min_glibc`, which upstream's hook leaves empty
+   (`docs/UPSTREAM.md`, 16). What `port.json` repeats of `port.toml` (the description, the
+   instructions, genres, stores, `reqs`) is then changed in both.
 5. `deps/portmaster-unity` stays at the commit `deps.lock` pins. A fix to it is a branch in that
    checkout and a pull request upstream, sent only after the user has said yes to that request.
 6. Sending anything out is the user's: a release, a pull request, a Discord post, a push. Prepare

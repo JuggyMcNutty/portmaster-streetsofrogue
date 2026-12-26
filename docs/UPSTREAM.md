@@ -4,8 +4,9 @@ Bugs and gaps found in wild1walker/portmaster-unity while porting, kept here unt
 done. **Nothing in this file has been reported.** Sending a report or a pull request is the
 owner's (`AGENTS.md`, rule 6).
 
-Upstream is pinned at `aeb1439a7209b8cff6427bd15dc6b49b517ec58b` (`deps.lock`); every file and
-line below is of that commit. The logs named are under `build/device/` and `build/scn/`, which
+Upstream is pinned at `1d69e78b9147b2483b8fb4393085bebdd6568af8` (`deps.lock`; until 2026-12-26 at
+`aeb1439a7209`, where entries 1 to 17 were found); every file and line below is of that commit,
+read again on 2026-12-26. The logs named are under `build/device/` and `build/scn/`, which
 git ignores: they are on the porter's machine only, and a report has to carry its lines itself.
 
 Add an entry when something is found, not afterwards: the date, the log's own line, upstream's
@@ -36,8 +37,9 @@ file and line, what it does to a port, and what a report still needs.
 - **Seen** 2026-12-24, TrimUI Smart Pro, spruceOS 4.4.2, in the `log.txt` of each of three runs:
   `/mnt/SDCARD/Roms/PORTS/Streets of Rogue.sh: line 133: cksum: command not found`, twice.
   `data/learn.stamp` holds the bytes `20 20 0a`: three empty fields.
-- **Upstream**: `setup-rs/templates/mono-arm64/launcher.sh:133`, and the same line at
-  `il2cpp-arm64/launcher.sh:132` and `apk/launcher.sh:140`:
+- **Upstream**: `setup-rs/templates/mono-arm64/launcher.sh:132`, and the same line at
+  `il2cpp-arm64/launcher.sh:131` and `apk/launcher.sh:139` (2026-12-26, with this pin's launcher:
+  `... Streets of Rogue.sh: line 132: cksum: command not found`, twice, as before):
   `learn_stamp="$(cksum < "$GAMEDIR/ua_host" | cut -d' ' -f1) $(cksum < "$0" | ...) $(stat -c %Y ...)"`.
 - **Effect**: the stamp is the same at every start. The first learning run happens; a new
   `ua_host`, a new launcher or a second setup is never followed by one, so the list of compiled
@@ -87,7 +89,7 @@ file and line, what it does to a port, and what a report still needs.
   `[unitypool] UA_GLES_POOL: this libunity.so is not one whose buffer pool was read (pmu-dev unityhooks); Unity's own pool is used`,
   `[unityhooks] UA_PRESENT_SYNC: this libunity.so is not one whose present sync point was read (pmu-dev unityhooks); left as the game has it`,
   `[relayout] libunity.so: no list for build id a01e11a972b1fe06b3799b2a5e8c964c3168c690 in ...: not laid out`.
-- **Upstream**: the rows that tie a layer to one player are in 17 files under `runtime/host/`
+- **Upstream**: the rows that tie a layer to one player are in 18 files under `runtime/host/`
   (`unityhooks.c`, `unitypool.c`, ...) and name four players, all arm64-v8a: 2017.4.27f1,
   2017.4.40f1, 6000.0.58f2 and 6000.0.61f1. `runtime/relayout/` has one list, `8936b587...txt`.
 - **The player**: Unity's own `libunity.so` of 2022.3.60f1, il2cpp, arm64-v8a, 25,160,744 bytes,
@@ -188,7 +190,8 @@ file and line, what it does to a port, and what a report still needs.
 - **For a contribution**: `thread-exit-2022.3.patch`, the same hunk. Upstream's 2021.3 patch fits
   the 2022.3 tree as it is (`patch -p1 --dry-run` on `external/bdwgc/pthread_support.c`, line
   1538, status 0). It is the one commit of the branch `thread-exit-2022.3` in this project's
-  checkout (`24b96a9`: the 2021.3 file under the 2022.3 name, not a byte changed).
+  checkout (`6ea853f` on this pin, `24b96a9` on the one before: the 2021.3 file under the 2022.3
+  name, not a byte changed).
   `build-mono.sh 2022.3.60f1` on that branch gives a `libmonobdwgc-2.0.so` of the same size with
   the build id `7b25ce323a3943e1d5bcf5ba257324c54e1c9d12`, whose `GC_thread_exit_proc` is 216
   bytes where it was 192, and a package with it set the game up in the rehearsal (the Steam
@@ -254,30 +257,33 @@ file and line, what it does to a port, and what a report still needs.
 ## 16. pmcheck's errors in a package of the mono-arm64 template
 
 - **Seen** 2026-12-25, pmcheck 0.2.72 (PortsMaster/pmcheck at `f63d29d`) on
-  `port/out/streetsofrogue.zip` and, with `--pr`, on `port/out/submission/streetsofrogue`:
-  `4 errors, 2 warnings, 10 notes` and `4 errors, 2 warnings, 8 notes`, status 1 both times. One
-  error is the port's own for now, the 1280x720 screenshot. The other three:
+  `port/out/streetsofrogue.zip` and, with `--pr`, on `port/out/submission/streetsofrogue`, built
+  at the pin of that day (`aeb1439a7209`): `4 errors, 2 warnings, 10 notes` and
+  `4 errors, 2 warnings, 8 notes`, status 1 both times. One error is the port's own, the
+  1280x720 screenshot. The other three:
   - `sh.home`, `Streets of Rogue.sh:141`: "Don't redirect `HOME/XDG_CONFIG_HOME` (PulseAudio
     symlink fails on FAT); use `bind_directories`."
   - `sh.sdl-driver`, `Streets of Rogue.sh:143`: "Never force `SDL_VIDEODRIVER/SDL_AUDIODRIVER`;
     the CFW selects the backend."
   - `port.json.min_glibc`: "`min_glibc` is empty but
     `streetsofrogue/setup/mono64/2022.3/libil2cpp.so` needs `GLIBC_2.30`."
-- **Upstream**: the first two are the learning run's own environment,
-  `setup-rs/templates/mono-arm64/launcher.sh:141` (`HOME="$L/home" XDG_CONFIG_HOME=...`) and
-  `:143` (`SDL_AUDIODRIVER=dummy`). The third: `setup-rs/crates/port/src/text.rs:370` writes
+- **Upstream has the first two since** `72cf989` (its pull request 57, merged on 2026-12-24): the
+  learning run sets no `HOME` and no SDL driver, and `ua_host` moves `HOME` itself
+  (`docs/porting.md:1907`). The port has them with the pin moved to `1d69e78b9147`
+  (2026-12-26): pmcheck then says `1 errors, 2 warnings, 8 notes`, the error being the screenshot.
+- **Still upstream's, the third**: `setup-rs/crates/port/src/text.rs:370` writes
   `"min_glibc" => Val::s("")`, and the route's hook (`new.rs:629`, `mono64_port_new`) does not
-  set it, where `docs/porting.md:1816` says the route hooks set glibc. `readelf -V` on the
-  package's files: `ua_host` and `libil2cpp.so` ask for GLIBC 2.30, `libmonobdwgc-2.0.so` and
-  `libmono-native.so` for 2.29.
-- **Effect**: a port cannot clear the three. The launcher and `port.json` are `port new`'s, and
-  `port.toml` has no key for `min_glibc`. `docs/porting.md:1898-1906` names pmcheck's notes on
-  line 2, on `cd "$GAMEDIR" || exit 1` and on gptokeyb2's `-c` as still to fix in the templates;
-  these three it does not name. pmcheck's warning `sh.env-knobs` (`launcher.sh:96`, `UA_FPS`,
-  and `:136` and `:145`, the learning run's switches) and its note `patcher.system-write`
-  (`mono-arm64/patchscript:41`, muOS's idle inhibit) are the template's as well.
-- **For a report**: the lines above. PortMaster-New's own `tools/build_release.py --do-check`
-  passes the same folder with status 0.
+  set it, where `docs/porting.md:1816` says the route hooks set glibc (another route's does:
+  `new.rs:565`, `"2.29"`). `readelf -V` on the package's files: `ua_host` and `libil2cpp.so` ask
+  for GLIBC 2.30, `libmonobdwgc-2.0.so` and `libmono-native.so` for 2.29.
+- **What the port does meanwhile**: `port.json` is the port's own (`port.toml`, `files.own`)
+  with `"min_glibc": "2.30"`. A change to `port.toml` that `port.json` carries (the description,
+  the instructions, genres, stores, `reqs`) has to be made in both until upstream's hook sets it.
+- pmcheck's warning `sh.env-knobs` (`launcher.sh:95`, `UA_FPS`, and the learning run's
+  switches) and its note `patcher.system-write` (`mono-arm64/patchscript:41`, muOS's idle
+  inhibit) are the template's as well.
+- **For a report**: the third error, with the lines above. PortMaster-New's own
+  `tools/build_release.py --do-check` passes the same folder with status 0.
 
 ## 17. `[hitch]` lines for nearly every frame where the usual frame is over 50 ms
 
@@ -292,3 +298,26 @@ file and line, what it does to a port, and what a report still needs.
   a hitch, and it is most of the player's `log.txt`: about 6 MB an hour written to the card.
 - **For a report**: the lines above. An idea, not tried: hold a frame against the window's median
   instead of 50 ms.
+
+## 18. `pmu contribute` cannot pass its tests on an x86-64 computer
+
+- **Seen** 2026-12-26, an x86-64 Linux computer where the `ua-rust` image runs emulated
+  (`linux/arm64` under qemu's user mode, podman 6.2.1). `pmu contribute --repo <worktree>` on a
+  change to `docs/compat/symptoms.toml`: `== tests: cargo test -p pmu (setup-rs/tools/rs.sh)`,
+  then `pmu contribute: tests failed: nothing prepared`. The test binary's own output, run by
+  hand: `test cmd::devtest::tests::the_hold_line ... FAILED`, panicked at
+  `pmu/src/cmd/devtest/mod.rs:768:13` with
+  `/usr/bin/nohup: failed to run command 'python3': No such file or directory`;
+  `67 passed; 1 failed`.
+- **Upstream**: `setup-rs/pmu/src/cmd/devtest/mod.rs:762`,
+  `if Command::new("python3").arg("-c").arg("1").output().is_ok() {`: the part of the test that
+  needs Python is meant to be left out where there is none, and the image has none by design
+  (`setup-rs/docker/Dockerfile:6`, "No Python"). Emulated, starting a program that is not there
+  does not come back as an error: the guard is true and line 768 fails. (Not looked at closer:
+  qemu's user mode runs `vfork` as `fork`, so the child's failed `exec` cannot reach the parent
+  as an error; the child then ends with status 127, which `is_ok()` does not look at.)
+- **Effect**: on an x86-64 computer `pmu contribute` prepares nothing unless it is told
+  `--no-test`. What was done here: an image `ua-rust` with `python3-minimal` added, named by
+  `RS_IMAGE`; all of `cargo test -p pmu` passes in it.
+- **For a report**: the lines above. An idea: the guard could ask for the status too
+  (`.map(|o| o.status.success()).unwrap_or(false)`).
