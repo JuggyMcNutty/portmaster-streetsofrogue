@@ -28,6 +28,7 @@ file and line, what it does to a port, and what a report still needs.
 | 13 | `shot.req` at a render size on this handheld saves a quarter of the scaled picture | ready to report; cause not read |
 | 14 | Neither `UA_SWAP_INTERVAL=0` nor `UA_FB_FLIP=mailbox` lifts the wait for the display's step on the Smart Pro | a gap in the docs; ready to report |
 | 15 | A setup from a game folder leaves the files beside the data folder in `gamedata/` | ready to report |
+| 16 | PortMaster's pmcheck ends with three errors a port of the mono-arm64 template cannot clear | ready to report |
 
 ## 1. The learning run's stamp needs `cksum` and `stat`
 
@@ -247,3 +248,31 @@ file and line, what it does to a port, and what a report still needs.
   its whole copy is that one entry: the rehearsal's `gamedata/` held the placeholder alone
   afterwards, and does not show this.
 - **For a report**: the lines above.
+
+## 16. pmcheck's errors in a package of the mono-arm64 template
+
+- **Seen** 2026-12-25, pmcheck 0.2.72 (PortsMaster/pmcheck at `f63d29d`) on
+  `port/out/streetsofrogue.zip` and, with `--pr`, on `port/out/submission/streetsofrogue`:
+  `4 errors, 2 warnings, 10 notes` and `4 errors, 2 warnings, 8 notes`, status 1 both times. One
+  error is the port's own for now, the 1280x720 screenshot. The other three:
+  - `sh.home`, `Streets of Rogue.sh:141`: "Don't redirect `HOME/XDG_CONFIG_HOME` (PulseAudio
+    symlink fails on FAT); use `bind_directories`."
+  - `sh.sdl-driver`, `Streets of Rogue.sh:143`: "Never force `SDL_VIDEODRIVER/SDL_AUDIODRIVER`;
+    the CFW selects the backend."
+  - `port.json.min_glibc`: "`min_glibc` is empty but
+    `streetsofrogue/setup/mono64/2022.3/libil2cpp.so` needs `GLIBC_2.30`."
+- **Upstream**: the first two are the learning run's own environment,
+  `setup-rs/templates/mono-arm64/launcher.sh:141` (`HOME="$L/home" XDG_CONFIG_HOME=...`) and
+  `:143` (`SDL_AUDIODRIVER=dummy`). The third: `setup-rs/crates/port/src/text.rs:370` writes
+  `"min_glibc" => Val::s("")`, and the route's hook (`new.rs:629`, `mono64_port_new`) does not
+  set it, where `docs/porting.md:1816` says the route hooks set glibc. `readelf -V` on the
+  package's files: `ua_host` and `libil2cpp.so` ask for GLIBC 2.30, `libmonobdwgc-2.0.so` and
+  `libmono-native.so` for 2.29.
+- **Effect**: a port cannot clear the three. The launcher and `port.json` are `port new`'s, and
+  `port.toml` has no key for `min_glibc`. `docs/porting.md:1898-1906` names pmcheck's notes on
+  line 2, on `cd "$GAMEDIR" || exit 1` and on gptokeyb2's `-c` as still to fix in the templates;
+  these three it does not name. pmcheck's warning `sh.env-knobs` (`launcher.sh:96`, `UA_FPS`,
+  and `:136` and `:145`, the learning run's switches) and its note `patcher.system-write`
+  (`mono-arm64/patchscript:41`, muOS's idle inhibit) are the template's as well.
+- **For a report**: the lines above. PortMaster-New's own `tools/build_release.py --do-check`
+  passes the same folder with status 0.
