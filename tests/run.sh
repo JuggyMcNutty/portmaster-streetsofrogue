@@ -7,6 +7,7 @@ FACTS=$HERE/../build/tsp-facts.txt
 rc=0
 "$HERE/hygiene.sh" || rc=1
 "$HERE/galaxy-quiet.sh" || rc=1
+"$HERE/character-pack.sh" || rc=1
 "$HERE/fps-sum.sh" || rc=1
 "$HERE/deps-fix.sh" || rc=1
 "$HERE/tsp-press-a.sh" || rc=1

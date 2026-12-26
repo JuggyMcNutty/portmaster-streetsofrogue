@@ -128,7 +128,9 @@
      ]
     }
    ],
-   "hooks": {},
+   "hooks": {
+    "post_install": "hooks/character-pack.sh"
+   },
    "extra": [],
    "own": [
     "README.md",
@@ -186,6 +188,7 @@
   "streetsofrogue/setup.txt",
   "streetsofrogue/setup/convert.json",
   "streetsofrogue/setup/files/galaxy-quiet.sh",
+  "streetsofrogue/setup/hooks/post_install",
   "streetsofrogue/setup/patchscript",
   "streetsofrogue/setup/setup.env",
   "streetsofrogue/streetsofrogue.ini",

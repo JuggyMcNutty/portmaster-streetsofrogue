@@ -15,13 +15,20 @@ On a small handheld the game's lighting costs half the frame rate. On the TrimUI
 runs at 15 to 19 frames a second as it starts, and at 30 with Settings, Graphics, Lighting Type
 set to None. The game uses the setting from its next start.
 
+The Character Pack, the game's DLC: where your copy has the pack, the setup takes its file,
+`Character Pack/CharacterPack.dat`, to where the game looks for it. Steam's copy has it beside the
+data folder, so copy the game's whole folder. With GOG's installers, put the pack's installer
+into `gamedata/` beside the game's. That way has not been tried with GOG's own file: if the pack
+does not show, install it on a computer and copy its folder `Character Pack` into `gamedata/`.
+
 What the port changes: it answers the game's Steam calls as a PC without Steam does. Every start
 is told that Steam is not running, and no user, ownership or DLC is faked
 ([`steamstub.c`](https://github.com/wild1walker/portmaster-unity/blob/aeb1439a7209b8cff6427bd15dc6b49b517ec58b/runtime/host/steamstub.c)).
 Epic's library is a stand-in too, which gives the game no platform. The setup leaves out the
 game's one call into GOG Galaxy's library, which no copy of the game has
-(`setup/files/galaxy-quiet.sh`). The stores' services are not there: no achievements, no
-Workshop, no online play through them.
+(`setup/files/galaxy-quiet.sh`). The Character Pack's file is copied from your copy as it is
+(`setup/hooks/post_install`), and the game's own check for it is not touched. The stores'
+services are not there: no achievements, no Workshop, no online play through them.
 
 ## Controls
 

@@ -135,7 +135,7 @@ UA_PAD_NAME = "Xbox Wireless Controller"
 plugins = []
 managed = []
 assembly_patches = [{name = "Assembly-CSharp.dll", command = "sh {setup}/files/galaxy-quiet.sh {managed} {out}", files = ["patch/galaxy-quiet.sh"]}]
-hooks = {}
+hooks = {post_install = "hooks/character-pack.sh"}
 extra = []
 own = ["README.md", "streetsofrogue/README.md"]
 

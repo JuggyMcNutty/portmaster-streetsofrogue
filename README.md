@@ -34,6 +34,7 @@ the GPU cannot read to ASTC). Nothing is emulated and no engine is reimplemented
 | `tests/` | `run.sh` (every commit), `docker-shim.sh` (the container engine) |
 | `port/` | the port itself, written by `pmu port new` from `port/port.toml` |
 | `port/patch/` | the port's one patch of the game's code, applied by the setup on the handheld |
+| `port/hooks/` | the setup's one hook: the Character Pack's file, from the player's copy to where the game looks |
 | `gamefiles/`, `goggamefiles/` | never committed: the game (the Steam folder, GOG's installer) |
 | `donors/`, `deps/`, `build/` | never committed: Unity's player, the tools' checkout, work files |
 
