@@ -6,6 +6,27 @@ A port of [Streets of Rogue](http://streetsofrogue.com/) to ARM Linux handhelds 
 bring their own Linux copy, GOG's installer or the Steam folder, and the port converts it on the
 handheld.
 
+## Install
+
+A pre-release, for testing: `streetsofrogue.zip` under
+[Releases](https://github.com/JuggyMcNutty/portmaster-streetsofrogue/releases), about 40 MB. No
+file of the game is in it.
+
+1. Unzip it into the handheld's ports folder, so that `Streets of Rogue.sh` and the folder
+   `streetsofrogue` lie there side by side. On spruceOS that is `Roms/PORTS` on the card, the one
+   place this has been done. On other firmwares PortMaster's own way should do, the zip unopened
+   in its autoinstall folder; that has not been tried here.
+2. Copy your Linux copy of the game into `streetsofrogue/gamedata/`: GOG's installer (the `.sh`)
+   or the game's folder from Steam.
+3. Start Streets of Rogue from the Ports menu. The first start builds the game on the handheld
+   from your copy: 4 to 6 minutes on the test handheld, with about 2 GB free on the card. Then
+   the game starts.
+
+It needs a 64-bit (aarch64) handheld with OpenGL ES 3 and two sticks, and a firmware whose glibc
+is 2.30 or newer. The zip's own README has the rest
+([`port/streetsofrogue/README.md`](port/streetsofrogue/README.md)): the Character Pack, the
+controls, where the saves are, and what the port changes.
+
 ## How it runs
 
 Streets of Rogue is a Unity 2022.3.60f1 game with Mono scripting. Unity makes an arm64 build of
@@ -69,16 +90,22 @@ packages of the same tree are the same file, byte for byte.
 
 ## Status
 
-The port plays on the TrimUI Smart Pro under spruceOS, set up there from GOG's installer and
-from the Steam folder (`docs/PORTLOG.md`): 15 to 19 frames a second with the game's own
-lighting, 30 with its Lighting Type set to None. `pmu port package --submission` ends with two
-lines, the 4:3 screenshot and the cover, and PortMaster-New's own check passes; PortMaster's
-pmcheck has errors that are the template's (`docs/UPSTREAM.md`, 16). Nothing has been sent
-anywhere. The owner's, and open: a licence for this repository's scripts, a release, the post
-for PortMaster's testing channel (`port/testing_thread.txt`), a pull request, and the reports
-to portmaster-unity. Not done: any other handheld or firmware.
+A pre-release, run on one handheld: a TrimUI Smart Pro under spruceOS 4.4.2, set up there from
+GOG's installer and from the Steam folder (`docs/PORTLOG.md`). Title, menus, floors, the way back
+to the main menu and a second run work, and the Character Pack loads where the player's copy has
+it. It runs at 15 to 19 frames a second with the game's own lighting and at 30 with its Lighting
+Type set to None. Its owner played the first build; the builds since were run by script, with
+nobody at the handheld. No other handheld and no other firmware has run it: reports are welcome
+as issues here, with `ports/streetsofrogue/patchlog.txt` (the setup) and
+`ports/streetsofrogue/log.txt` (the game).
 
-The plan is in `.hermes/plans/`. `AGENTS.md` has the rules for working here.
+It is not in PortMaster. Open before a pull request to PortMaster-New: tests on its other
+firmwares (`port/testing_thread.txt` is the post for its testing channel), a screenshot captured
+on a 4:3 screen, which this handheld's 1280x720 panel cannot give and which is the one error
+PortMaster's pmcheck has for the package, and a cover. `docs/UPSTREAM.md` has what
+portmaster-unity should hear from this port.
+
+The plan the port was made by is in `.hermes/plans/`. `AGENTS.md` has the rules for working here.
 
 ## Licence
 
