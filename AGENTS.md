@@ -56,8 +56,8 @@ paragraph go.
   menu is in front: A or B there starts whatever is selected.
 - Start the port as the menu does (`tools/tsp-launch.sh`), never by running `ua_host` in the SSH
   shell: that shell runs on two cores at the menu's clock, the menu's launch on four at the clock
-  of the Ports system's CPU mode (2.0 GHz since 2026-12-24, when the menu's setting went from
-  Performance to Overclock).
+  of the Ports system's CPU mode (1.8 GHz in Performance; 2.0 GHz from 2026-12-24 to 2026-12-26,
+  while the menu's setting was Overclock).
 - Its shell is busybox: no `find -quit`, no `stat`, no `timeout`, no `nohup`.
 - Tell the user before a run that the screen will show the game, and what you changed on the card.
 
@@ -150,7 +150,8 @@ A donor took under a minute to build. The builds make `~/.gradle` (364 MB) and
 - **Threads and clocks**: `tools/dev-ssh.sh tools/tsp-threads.sh` while the game runs.
 - **The CPU mode is the menu's setting, and it changes.** The Ports system went from Performance
   (1.8 GHz) to Overclock (2.0 GHz) on 2026-12-24, and a day of runs was measured before anyone
-  looked (`docs/PORTLOG.md`, 2026-12-25). Run the probe before a series of measurements
+  looked (`docs/PORTLOG.md`, 2026-12-25); it is Performance again since 2026-12-26, at the
+  owner's word. Run the probe before a series of measurements
   (`tools/dev-ssh.sh tools/tsp-facts.sh > build/tsp-facts.txt`, then `tests/run.sh`).
   `Saves/spruce/spruce.log` on the card has a line `CPU Mode now locked to ...` for every start.
   For a run at the Performance mode's clock with the setting left alone:
