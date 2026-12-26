@@ -37,6 +37,36 @@ the GPU cannot read to ASTC). Nothing is emulated and no engine is reimplemented
 | `gamefiles/`, `goggamefiles/` | never committed: the game (the Steam folder, GOG's installer) |
 | `donors/`, `deps/`, `build/` | never committed: Unity's player, the tools' checkout, work files |
 
+## Build
+
+As it is done on this machine (x86-64 Linux with podman; `tools/bin/docker` stands in for Docker).
+The plan's Phase 3 and Tasks 4.1 and 4.2 have every step with what it should print.
+
+```sh
+. tools/env.sh
+tools/bootstrap.sh && tools/deps-fix.sh     # deps/portmaster-unity: the pin, and the one patch more
+"$PMUNITY/runtime/build.sh"                  # ua_host, in an arm64 container
+pmu port new streetsofrogue --data gamefiles --out port
+pmu port package port --donors donors --submission
+tests/run.sh
+```
+
+`port package` builds what is still missing on its first run (Unity's Mono for aarch64 among it,
+in an arm64 container, emulated here) and writes `port/out/streetsofrogue.zip` and
+`port/out/submission/`. It needs the two donors in `donors/` (`AGENTS.md`, "Unity's editor"),
+PortMaster's `7zzs.aarch64` in `build/portmaster/` and the .NET 8 SDK. Run `tools/deps-fix.sh`
+before the first package: a Mono built before it has to be built again, with
+`"$PMUNITY/tools/mono64/build-mono.sh" 2022.3.60f1 "$PMUNITY_MONO64_WORK"`.
+
 ## Status
 
-See the plan in `.hermes/plans/`. `AGENTS.md` has the rules for working here.
+The port plays on the TrimUI Smart Pro under spruceOS, set up there from GOG's installer and
+from the Steam folder (`docs/PORTLOG.md`): 15 to 19 frames a second with the game's own
+lighting, 30 with its Lighting Type set to None. `pmu port package --submission` ends with two
+lines, the 4:3 screenshot and the cover, and PortMaster-New's own check passes; PortMaster's
+pmcheck has errors that are the template's (`docs/UPSTREAM.md`, 16). Nothing has been sent
+anywhere. The owner's, and open: a licence for this repository's scripts, a release, the post
+for PortMaster's testing channel (`port/testing_thread.txt`), a pull request, and the reports
+to portmaster-unity. Not done: any other handheld or firmware.
+
+The plan is in `.hermes/plans/`. `AGENTS.md` has the rules for working here.

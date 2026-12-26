@@ -207,9 +207,15 @@ tools/tsp-scn.sh clean                                        # the runs' data f
 - **The way back to the main menu** works since the port's Mono has upstream's thread-exit patch
   (`tools/deps-fix.sh`). A package built at the bare pin crashes there (`docs/PORTLOG.md`,
   2026-12-25): such a run ends `stopped`, with status 137. Closing the Graphics menu after a
-  change of Lighting Type is such a way back. `60:down 62:a 64:down 66:down 68:a 70:down 72:down
-  74:down 76:right 84:b 87:b` sets Medium in a run of 110 s; a second `right` at 78 s sets None,
-  and `80:down 82:right` more turns VSync off. The game uses the setting from its next start.
+  change of Lighting Type is such a way back: the game loads its first scene again and shows its
+  Settings menu over the title 25 s later.
+- **Lighting Type by script.** `60:down 63:a 67:down 70:down 73:a 77:down 80:down 83:down
+  86:right 95:b` sets Medium (proved in a run of 170 s), on a data folder made for it
+  (`--fresh`); the game uses the setting from its next start. With 2 s between the presses a
+  second `right` set None, and `down` and `right` more turned VSync off. At that pace one run in
+  five lost a press, opened Control Setup instead and changed Trackpad Mode there: keep 3 s
+  between presses and 4 s after one that opens a menu, and have a screenshot show the menu
+  before the run is trusted.
 - **A setup without hands.** PortMaster's patcher waits for A three times: after its greeting, at
   "Press A to start the patching process", and at "Press A to proceed" when the setup is done.
   `tools/dev-ssh.sh tools/tsp-press-a.sh` presses it, and only while the patcher runs. Read the
@@ -220,7 +226,12 @@ tools/tsp-scn.sh clean                                        # the runs' data f
 - **A screenshot is the game's frame, not the panel's picture.** At a render size
   (`UA_RENDER_SIZE`) it is a cut-out of the scaled picture, at 640x360 its bottom left quarter
   (`docs/UPSTREAM.md`, 13). Read the panel from `/dev/fb0` at its pan line instead, with the game
-  stopped for the read (`kill -STOP`, then `-CONT`), and never while a run is measured.
+  stopped for the read (`kill -STOP`, then `-CONT`), and never while a run is measured:
+
+  ```sh
+  tools/dev-ssh.sh -c 'F=/sys/class/graphics/fb0; p=$(cat $F/pan); dd if=/dev/fb0 bs=$(cat $F/stride) skip=${p#*,} count=720 2>/dev/null | gzip -1' > build/panel.raw.gz
+  gzip -dc build/panel.raw.gz | magick -size 1280x720 -depth 8 bgra:- -alpha off build/panel.png
+  ```
 - To map a menu, step through a long run with a press and a screenshot at a time (upstream's
   `tools/device/drive.sh` shows how: `input.req`, then `shot.req`). Every step is a login, so
   never while measuring.
