@@ -57,7 +57,10 @@ in an arm64 container, emulated here) and writes `port/out/streetsofrogue.zip` a
 `port/out/submission/`. It needs the two donors in `donors/` (`AGENTS.md`, "Unity's editor"),
 PortMaster's `7zzs.aarch64` in `build/portmaster/` and the .NET 8 SDK. Run `tools/deps-fix.sh`
 before the first package: a Mono built before it has to be built again, with
-`"$PMUNITY/tools/mono64/build-mono.sh" 2022.3.60f1 "$PMUNITY_MONO64_WORK"`.
+`"$PMUNITY/tools/mono64/build-mono.sh" 2022.3.60f1 "$PMUNITY_MONO64_WORK"`. After a move of the
+pin (`deps.lock`), build asmpatch again as well, with `"$PMUNITY/tools/asmpatch/build.sh"`:
+`port package` only warns that it is older than its sources, and packs it as it was. Two
+packages of the same tree are the same file, byte for byte.
 
 ## Status
 

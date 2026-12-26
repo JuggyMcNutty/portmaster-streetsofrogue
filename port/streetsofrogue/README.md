@@ -42,7 +42,7 @@ set to None. The game uses the setting from its next start.
 
 What the port changes: it answers the game's Steam calls as a PC without Steam does. Every start
 is told that Steam is not running, and no user, ownership or DLC is faked
-([`steamstub.c`](https://github.com/wild1walker/portmaster-unity/blob/aeb1439a7209b8cff6427bd15dc6b49b517ec58b/runtime/host/steamstub.c)).
+([`steamstub.c`](https://github.com/wild1walker/portmaster-unity/blob/1d69e78b9147b2483b8fb4393085bebdd6568af8/runtime/host/steamstub.c)).
 Epic's library is a stand-in too, which gives the game no platform. The setup leaves out the
 game's one call into GOG Galaxy's library, which no copy of the game has. The Character Pack's
 file is copied from your copy as it is, and the game's own check for it is not touched. The
