@@ -38,12 +38,16 @@ does to a port, and what a report still needs. Check every line cited there agai
 before it is committed. Nothing in that file is reported until the port is done and the owner
 says so (rule 6).
 
-A fix prepared for upstream is a branch in the checkout, named in its entry: so far
-`thread-exit-2022.3`, entry 12. `deps/` is not tracked, so the entry says enough to make the
-branch again. What is built from such a branch is kept aside (`build/mono64-thread-exit/`,
-`build/streetsofrogue-thread-exit.zip`), and the checkout and `build/mono64/out` go back to the
-pinned state before anything else is built: `port/out/` holds the pinned package only, and no
-build from a branch goes onto the handheld before the owner has said yes.
+A fix prepared for upstream is a branch in the checkout, named in its entry. No build from such
+a branch goes onto the handheld before the owner has said yes to that build.
+
+One has that yes (2026-12-25): `thread-exit-2022.3`, entry 12, the pinned commit and one file
+more. Without it the game freezes on its way back to the main menu, so the port is built with
+the checkout on that branch until upstream has the patch. `deps/` is not tracked:
+`tools/deps-fix.sh` makes the branch from the pin, or checks the one that is there, and
+`tools/bootstrap.sh` goes back to the pin. When upstream has the patch for the 2022.3 line, move
+the pin (`deps.lock` says how); the script then says there is nothing to do, and it and this
+paragraph go.
 
 ## The handheld (TrimUI Smart Pro, spruceOS)
 
@@ -212,5 +216,6 @@ tools/tsp-scn.sh clean                                        # the runs' data f
 tests/run.sh                   # the checks that need no handheld and no container engine
 tests/docker-shim.sh           # after a change to tools/bin/docker
 tools/bootstrap.sh             # deps/portmaster-unity at the pinned commit
+tools/deps-fix.sh              # then on the branch the port is built from: the pin and one patch
 tools/dev-ssh.sh tools/tsp-facts.sh > build/tsp-facts.txt    # the handheld's facts
 ```

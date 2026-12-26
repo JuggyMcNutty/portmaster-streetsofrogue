@@ -23,6 +23,7 @@ the GPU cannot read to ASTC). Nothing is emulated and no engine is reimplemented
 | `docs/PORTLOG.md` | each run on the handheld: what was measured, what was changed |
 | `docs/UPSTREAM.md` | what portmaster-unity should hear from this port (nothing sent yet) |
 | `deps.lock`, `tools/bootstrap.sh` | the pinned portmaster-unity checkout (`deps/portmaster-unity`) |
+| `tools/deps-fix.sh` | the one commit on top of the pin that the port is built with, until upstream has it |
 | `tools/env.sh` | the shell setup: `. tools/env.sh` |
 | `tools/bin/docker` | podman behind Docker's name, for portmaster-unity's scripts |
 | `tools/dev-ssh.sh`, `tools/tsp-facts.sh` | the handheld over SSH; its facts |

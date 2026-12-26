@@ -8,6 +8,7 @@ rc=0
 "$HERE/hygiene.sh" || rc=1
 "$HERE/galaxy-quiet.sh" || rc=1
 "$HERE/fps-sum.sh" || rc=1
+"$HERE/deps-fix.sh" || rc=1
 "$HERE/tsp-scn.sh" || rc=1      # about 40 s: its fake game really runs for seconds
 if [ -s "$FACTS" ]; then
     "$HERE/tsp-assumptions.sh" "$FACTS" || rc=1
