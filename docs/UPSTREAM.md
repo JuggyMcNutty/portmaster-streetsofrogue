@@ -25,12 +25,14 @@ file and line, what it does to a port, and what a report still needs.
 | 9 | `plugins.md` says GOG builds catch Galaxy's failures; this one does not | a note for its docs |
 | 10 | The Mono a port ships is built from a branch's head, not a pinned commit | a note |
 | 11 | The frame steps on the Smart Pro are 16.8 ms, `ua_host` reads 63.05 Hz | to be checked first |
-| 12 | The 2022.3 Mono is built without the `thread-exit` patch: a thread that ends crashes the game | a contribution; the patch is proven on the handheld, the row and doc line are still to write |
+| 12 | The 2022.3 Mono is built without the `thread-exit` patch: a thread that ends crashes the game | a contribution: the patch, proven on the handheld, with its `symptoms.toml` row and doc lines |
 | 13 | `shot.req` at a render size on this handheld saves a quarter of the scaled picture | ready to report; cause not read |
 | 14 | Neither `UA_SWAP_INTERVAL=0` nor `UA_FB_FLIP=mailbox` lifts the wait for the display's step on the Smart Pro | a gap in the docs; ready to report |
 | 15 | A setup from a game folder leaves the files beside the data folder in `gamedata/` | ready to report |
-| 16 | PortMaster's pmcheck ends with three errors a port of the mono-arm64 template cannot clear | ready to report |
+| 16 | PortMaster's pmcheck ends with three errors a port of the mono-arm64 template cannot clear | upstream has cleared two since; `min_glibc` is left: ready to report |
 | 17 | `[hitch]` is written for nearly every frame where a game's usual frame is over 50 ms | a note; ready to report |
+| 18 | `pmu contribute` cannot pass its tests on an x86-64 computer | ready to report |
+| 19 | A donor names the folder it was built in, and a package carries the donors | ready to report |
 
 ## 1. The learning run's stamp needs `cksum` and `stat`
 
@@ -321,3 +323,39 @@ file and line, what it does to a port, and what a report still needs.
   `RS_IMAGE`; all of `cargo test -p pmu` passes in it.
 - **For a report**: the lines above. An idea: the guard could ask for the status too
   (`.map(|o| o.status.success()).unwrap_or(false)`).
+
+## 19. A donor names the folder it was built in, and a package carries the donors
+
+- **Seen** 2026-12-26, in the package `pmu port package --donors donors` had made, before its
+  release. Two files held the home folder of whoever built the donors, and so a login name:
+  - `donor/donor-2022.3.60f1-il2cpp-arm64.apk`, `lib/arm64-v8a/libil2cpp.so`: 22 strings that
+    begin with the editor's own folder, each a source file of libil2cpp with a line number, such
+    as `<home>/Unity/Hub/Editor/2022.3.60f1/Editor/Data/il2cpp/libil2cpp/vm/Reflection.cpp(471) :
+    Unsupported internal call for IL2CPP:MemberInfo::get_MetadataToken`;
+  - `donor/donor-2022.3.60f1-mono-armv7.apk`, `assets/bin/Data/Managed/Assembly-CSharp.dll`: the
+    project's folder, in its PDB entry
+    `<TMPDIR>/tmp.Htzkfek43V/donor/Library/Bee/artifacts/1300b0aP.dag/Assembly-CSharp.pdb`.
+- **Upstream**: `tools/donor/build.sh:59` makes the editor's project under `$TMPDIR`
+  (`P=$(mktemp -d)/donor`), and lines 61 and 67 run the editor from where it is installed. On
+  Linux the Unity Hub installs editors under the home folder (`~/Unity/Hub/Editor`), and a
+  `TMPDIR` can be there too (here it was). `setup-rs/crates/port/src/package.rs:888` ships a
+  donor without its 32-bit player and otherwise as it is. `pmu contribute` refuses a diff that
+  has the user's or the computer's name (`contribute.rs:362`, `id -un` and `hostname -s`);
+  nothing looks at a package.
+- **Effect**: the zip a porter publishes names the porter's login, where the editor or the
+  temporary folder is under the home folder.
+- **What was done here**: `tools/donors.sh` runs upstream's `build.sh` with the editor bound to
+  `/tmp/pmu-unity` for the one command (`bwrap --dev-bind / / --bind ~/Unity /tmp/pmu-unity`; a
+  program started from a bound path sees itself there) and `TMPDIR=/tmp/pmu-donor`. The 22
+  strings then begin with `/tmp/pmu-unity/Hub/Editor/...`, and `tools/pkg-names.sh` finds
+  nothing in the package. Against the first pair, each new donor differs in its signature, in
+  the small game's own data (`boot.config`, `globalgamemanagers`, `level0`, `unity_app_guid`)
+  and in the one file named above: Unity's player is the same, byte for byte.
+  The setup rehearsed from both copies builds the same game file as before and installs the same
+  files.
+- **What does not do it**: the editor's `IL2CPP_ADDITIONAL_ARGS` with
+  `--compiler-flags=-ffile-prefix-map=<editor>=/unity-editor`. With 2022.3.60f1 the argument is
+  on one of Bee's 653 nodes, `IL2CPP_CodeGen` (`il2cpp --convert-to-cpp`); the compiler is called
+  by the `C_Android_arm64` nodes, and `libil2cpp.so` had the 22 paths as before.
+- **For a report**: the lines above. An idea: `port package` could look in the donors for the
+  home folder and the login, as `pmu contribute` does in a diff, and say so.

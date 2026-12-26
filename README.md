@@ -26,6 +26,8 @@ the GPU cannot read to ASTC). Nothing is emulated and no engine is reimplemented
 | `tools/deps-fix.sh` | the one commit on top of the pin that the port is built with, until upstream has it |
 | `tools/env.sh` | the shell setup: `. tools/env.sh` |
 | `tools/bin/docker` | podman behind Docker's name, for portmaster-unity's scripts |
+| `tools/donors.sh` | the two donors, built with Unity's editor so that nothing in them names the computer they were built on |
+| `tools/pkg-names.sh` | whether a zip names the computer it was built on: run on a package before it goes anywhere |
 | `tools/dev-ssh.sh`, `tools/tsp-facts.sh` | the handheld over SSH; its facts |
 | `tools/tsp-launch.sh`, `tools/tsp-threads.sh` | start the port as the menu does; its threads and clocks |
 | `tools/tsp-press-a.sh` | the A button for PortMaster's patcher, when a setup runs with nobody at the handheld |
@@ -46,15 +48,18 @@ The plan's Phase 3 and Tasks 4.1 and 4.2 have every step with what it should pri
 ```sh
 . tools/env.sh
 tools/bootstrap.sh && tools/deps-fix.sh     # deps/portmaster-unity: the pin, and the one patch more
+tools/donors.sh                              # donors/: Unity's Android player, by Unity's editor
 "$PMUNITY/runtime/build.sh"                  # ua_host, in an arm64 container
 pmu port new streetsofrogue --data gamefiles --out port
 pmu port package port --donors donors --submission
+tools/pkg-names.sh port/out/streetsofrogue.zip
 tests/run.sh
 ```
 
 `port package` builds what is still missing on its first run (Unity's Mono for aarch64 among it,
 in an arm64 container, emulated here) and writes `port/out/streetsofrogue.zip` and
-`port/out/submission/`. It needs the two donors in `donors/` (`AGENTS.md`, "Unity's editor"),
+`port/out/submission/`. It needs the two donors in `donors/` (`tools/donors.sh`, which needs
+Unity's editor 2022.3.60f1 with Android Build Support: `AGENTS.md`, "Unity's editor"),
 PortMaster's `7zzs.aarch64` in `build/portmaster/` and the .NET 8 SDK. Run `tools/deps-fix.sh`
 before the first package: a Mono built before it has to be built again, with
 `"$PMUNITY/tools/mono64/build-mono.sh" 2022.3.60f1 "$PMUNITY_MONO64_WORK"`. After a move of the

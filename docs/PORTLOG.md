@@ -407,3 +407,37 @@ driver for the learning run: two of the three errors of pmcheck that were the te
   come from another handheld. The warnings: the screenshot's 434 KB, and the launcher's
   `UA_FPS` and learning switches, which are the template's.
 
+## 2026-12-26: the donors named the computer they were built on
+
+Found by looking, before the first release: the zip of the entry above had this computer's home
+folder, and with it a login name, in two files, one inside each donor (`docs/UPSTREAM.md`, 19).
+Unity's editor writes its own folder into the arm64 donor's `libil2cpp.so`, 22 times, and its
+project's folder into the Mono donor's `Assembly-CSharp.dll`. The donors of 2026-12-24 were built
+with the editor under the home folder, where the Unity Hub puts it, and the project in a
+temporary folder that was under it too. That zip went nowhere.
+
+- **The donors were built again** with `tools/donors.sh`: upstream's own `build.sh`, the editor
+  bound to `/tmp/pmu-unity` by `bwrap` for the one command, its project under `/tmp/pmu-donor`.
+  33 s for the Mono donor and 53 s for the arm64 one; the editor took its licence with the
+  Unity Hub closed. Against the first pair each donor has the same entries (30 and 116), and
+  only its signature, four files of the small game's own data and the one file that held the
+  path differ: Unity's player is the same, byte for byte.
+- **`tools/pkg-names.sh`** unpacks a zip and the APKs in it and looks for the home folder, the
+  login and the host's name. It names both donors in the zip of the entry above and nothing in
+  the new one. Both scripts have their tests (`tests/donors.sh`, `tests/pkg-names.sh`), and
+  `hygiene.sh` now refuses a tracked file with a home folder's path: the plan had eight, which
+  read `$HOME` since the history was rewritten for it, once, before its first push.
+- **The package**: `port/out/streetsofrogue.zip`, 40,061,643 bytes, 48 entries, sha256
+  `6cec44583513ec780a19e0d5e1352b3ee38bd644548787b743821842ea62ce93`. Against the zip of the
+  entry above only the two donors differ.
+- **Rehearsed** from both copies (308 s and 302 s): as before. The built game is the same file
+  (md5 `4bcf3fec...`), and what the setup installs is the same, file for file, as from the zip
+  of the entry above (75 files; the two logs and the learning run's stamp aside).
+- **On the handheld**, the fifth setup, with this zip and the Steam folder (6 min 17 s): the
+  Character Pack found and put in place; then the game on the player's data at its title: the
+  pack loaded, 10.0 fps, `CPU Mode now locked to PERFORMANCE: 0123 @ 1800000`, ended from outside
+  with status 0, the three save files as they were. Every file the setup installed on the card
+  is the rehearsal's; the card has its own logs besides, and GOG's `goggame-1602894919.info`
+  since the first setup. No floor was run with this zip: what it installs is what the fourth
+  setup installed, and `final-quit` ran on that.
+

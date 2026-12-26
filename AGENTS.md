@@ -85,14 +85,17 @@ In a Hermes session the tools are named `mcp__ida__<tool>` (`mcp__ida__open_data
 
 ## Unity's editor (the donors)
 
-`donors/` holds the two donors, built on 2026-12-24 with editor 2022.3.60f1. The owner installed
-it through Unity Hub 4.0.4 inside the `aibox` distrobox, at `~/Unity/Hub/Editor/2022.3.60f1`.
-Three things were not as the plan's Tasks 3.4 and 3.5 say:
+`donors/` holds the two donors, built with editor 2022.3.60f1 by `tools/donors.sh` on
+2026-12-26. Build them with that script only: the pair of 2026-12-24, built by the plan's lines,
+had this computer's home folder in two files, and a package carries the donors
+(`docs/PORTLOG.md`, 2026-12-26). Run `tools/pkg-names.sh` on every package before it goes
+anywhere. The owner installed the editor through Unity Hub 4.0.4 inside the `aibox` distrobox, at
+`~/Unity/Hub/Editor/2022.3.60f1`. Three things were not as the plan's Tasks 3.4 and 3.5 say:
 
 - **The licence** is `~/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml` (Unity
   Personal). Hub 4.0.4 wrote no `Unity_lic.ulf`, so the plan's check does not find its fifth
-  path. The editor took the licence while the Hub was open; a build with the Hub closed has not
-  been tried.
+  path. The editor took the licence while the Hub was open, and on 2026-12-26 with the Hub
+  closed as well.
 - **`libxml2.so.2`.** The editor does not start on today's Arch: `error while loading shared
   libraries: libxml2.so.2`. Arch's `libxml2` 2.15 has `libxml2.so.16` only; the older file is in
   `extra/libxml2-legacy`. Here that package is unpacked under `build/unity-libs`, not installed:
@@ -109,13 +112,13 @@ Three things were not as the plan's Tasks 3.4 and 3.5 say:
 
   Run the last two lines only when the two sums printed are the same. The last line prints
   `2022.3.60f1`. Task 3.5's two build lines then begin with
-  `LD_LIBRARY_PATH="$SOR_ROOT/build/unity-libs"`.
+  `LD_LIBRARY_PATH="$SOR_ROOT/build/unity-libs"`; `tools/donors.sh` sets it.
 - **adb.** The editor ends every running adb server that is not its own SDK's, and
   `tools/donor/build.sh` stops with status 2 while one runs. Find out what that server has
   attached before deciding (here it was asked over its port, `host:devices-l` on 127.0.0.1:5037,
   and had nothing). With nothing attached, `ADB_KILL_OK=1` in front of the build lines builds;
   otherwise ask the user first. Afterwards no adb server runs, and the next adb command starts
-  one.
+  one. `tools/donors.sh` passes `ADB_KILL_OK` on as it is given.
 
 A donor took under a minute to build. The builds make `~/.gradle` (364 MB) and
 `~/.android/debug.keystore`, and write Unity's package cache and preferences into
@@ -250,5 +253,7 @@ tests/run.sh                   # the checks that need no handheld and no contain
 tests/docker-shim.sh           # after a change to tools/bin/docker
 tools/bootstrap.sh             # deps/portmaster-unity at the pinned commit
 tools/deps-fix.sh              # then on the branch the port is built from: the pin and one patch
+tools/donors.sh                # donors/, by Unity's editor, at paths that name nobody
+tools/pkg-names.sh port/out/streetsofrogue.zip    # before a zip goes anywhere: does it name this computer?
 tools/dev-ssh.sh tools/tsp-facts.sh > build/tsp-facts.txt    # the handheld's facts
 ```
