@@ -134,7 +134,8 @@
    "extra": [],
    "own": [
     "README.md",
-    "streetsofrogue/README.md"
+    "streetsofrogue/README.md",
+    "streetsofrogue/port.json"
    ]
   },
   "build": {
