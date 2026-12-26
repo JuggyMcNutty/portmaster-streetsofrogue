@@ -50,8 +50,9 @@ services are not there: no achievements, no Workshop, no online play through the
 
 ## Compile
 
-The port folder is made by portmaster-unity's `pmu port new` from the port's settings,
-`port.toml`. On Linux or macOS with git and Docker (pmu runs in Docker: setup-rs/tools/pmu.sh):
+The port's source (its settings, hook, patch and tests) is at
+[portmaster-streetsofrogue](https://github.com/JuggyMcNutty/portmaster-streetsofrogue). The port folder is made by
+portmaster-unity's `pmu port new` from the port's settings, `port.toml`. On Linux or macOS with git and Docker (pmu runs in Docker: setup-rs/tools/pmu.sh):
 
 ```sh
 git clone --recurse-submodules https://github.com/wild1walker/portmaster-unity.git

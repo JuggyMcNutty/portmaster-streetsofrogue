@@ -68,7 +68,9 @@ stores' services are not there: no achievements, no Workshop, no online play thr
 
 ## Licences
 
-The port's code is MIT (`licenses/`). The setup's tools and files are removed when the setup is
+The port's code is MIT (`licenses/`); its source is at
+[portmaster-streetsofrogue](https://github.com/JuggyMcNutty/portmaster-streetsofrogue), where problems
+can be reported too. The setup's tools and files are removed when the setup is
 done (to set the game up again, install the port again first); their licences are in `licenses/`
 too. Unity is a trademark of Unity Technologies; this port is not affiliated with Unity
 Technologies or the game's makers.
