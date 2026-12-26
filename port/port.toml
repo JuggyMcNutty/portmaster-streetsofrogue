@@ -137,7 +137,7 @@ managed = []
 assembly_patches = [{name = "Assembly-CSharp.dll", command = "sh {setup}/files/galaxy-quiet.sh {managed} {out}", files = ["patch/galaxy-quiet.sh"]}]
 hooks = {}
 extra = []
-own = ["README.md"]
+own = ["README.md", "streetsofrogue/README.md"]
 
 # commands `port package` runs in this folder first (env PMUNITY, PORT_SRC, BUILD), the files
 # they make put into the port folder (outputs = {"setup/files/x" = "{build}/x"}), and their licences

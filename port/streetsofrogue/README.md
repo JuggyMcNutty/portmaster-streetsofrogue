@@ -28,6 +28,15 @@ handheld.
 Saves and settings: `ports/streetsofrogue/data/`. PortMaster's exit hotkey quits. The game's options
 (pointer mode, keys, ...) are in `ports/streetsofrogue/port.env`; `log.txt` is the last run's log.
 
+On a small handheld the game's lighting costs half the frame rate. On the TrimUI Smart Pro it
+runs at 15 to 19 frames a second as it starts, and at 30 with Settings, Graphics, Lighting Type
+set to None. The game uses the setting from its next start.
+
+What the port changes: Steam's and Epic's libraries are portmaster-unity's stand-ins, which answer
+as on a PC where neither client runs, and the setup leaves out the game's one call into GOG
+Galaxy's library, which no copy of the game has. The stores' services are not there: no
+achievements, no Workshop, no online play through them.
+
 ## Controls
 
 | Button | Action |

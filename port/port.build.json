@@ -131,7 +131,8 @@
    "hooks": {},
    "extra": [],
    "own": [
-    "README.md"
+    "README.md",
+    "streetsofrogue/README.md"
    ]
   },
   "build": {
