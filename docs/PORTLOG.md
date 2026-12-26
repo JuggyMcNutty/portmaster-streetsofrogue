@@ -441,3 +441,35 @@ temporary folder that was under it too. That zip went nowhere.
   since the first setup. No floor was run with this zip: what it installs is what the fourth
   setup installed, and `final-quit` ran on that.
 
+## 2026-12-26: the first release, and what upstream was told
+
+At the owner's word. Nothing here changes the port: the zip is the one of the entry above.
+
+- **The repository** is public: github.com/JuggyMcNutty/portmaster-streetsofrogue, with `main`
+  and one tag. Before the first push the history was rewritten once, for the plan's eight lines
+  with a home folder's path. The history as it was stays in this checkout only, as
+  `refs/backup/main-before-scrub`.
+- **The release** `2026.12.26`, a pre-release: `streetsofrogue.zip`, 40,061,643 bytes, sha256
+  `6cec44583513ec780a19e0d5e1352b3ee38bd644548787b743821842ea62ce93`. Downloaded again
+  afterwards, with a login and without one: the zip the fifth setup ran, byte for byte.
+  `tools/pkg-names.sh` finds nothing in it.
+- **Upstream's pull request 58**: the thread-exit patch for the 2022.3 line with its symptom's
+  row, its doc lines and the game's row (`docs/UPSTREAM.md`, 12), prepared and posted by
+  upstream's `pmu contribute` after its tests had passed. Open and without a review as this is
+  written.
+- **Upstream's issues 59 to 66**: seven reports of one bug each, and the port's own report,
+  which tells the rest (`docs/UPSTREAM.md` has the list). Before the last one went out its
+  figures were held against this log and the pinned source, and two were corrected: the clock
+  most of the frame rates were measured at (2.0 GHz, not 1.8), and one line of `port check`'s
+  output that was not the tool's own. `port check` run again at the pin prints what it printed
+  on 2026-12-24, less one progress line.
+- **The setups' times**, read from the handheld's `patchlog.txt`, which keeps every setup's
+  steps: 3 min 47 s from GOG's installer, then 5 min 52 s, 6 min 17 s, 6 min 14 s and 6 min 17 s
+  from the Steam folder.
+- **Left for the owner**: the post in PortMaster's testing channel (`port/testing_thread.txt`,
+  with the release's link in the place of its placeholder), and a play of this build by hand:
+  the buttons against the README's table, several floors, a fight. Before a pull request to
+  PortMaster-New, the screenshot and a cover. For the screenshot upstream's `docs/porting.md`
+  wants a capture that is neither scaled nor cropped, so one from a 4:3 screen; PortMaster's
+  pmcheck asks for 640x480 and under 100 KB, which a centred 4:3 cut of this handheld's capture,
+  scaled down, would also be. Which of the two is the owner's to say.

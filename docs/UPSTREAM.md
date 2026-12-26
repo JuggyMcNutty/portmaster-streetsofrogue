@@ -1,8 +1,9 @@
 # What portmaster-unity should hear from this port
 
-Bugs and gaps found in wild1walker/portmaster-unity while porting, kept here until the port is
-done. **Nothing in this file has been reported.** Sending a report or a pull request is the
-owner's (`AGENTS.md`, rule 6).
+Bugs and gaps found in wild1walker/portmaster-unity while porting. **Entries 1 to 19 were
+reported on 2026-12-26**, at the owner's word (`AGENTS.md`, rule 6): one pull request and eight
+issues there, each written from the entries below. The table says which entry went where. An
+entry added after that day has not been reported, and is not until the owner says so.
 
 Upstream is pinned at `1d69e78b9147b2483b8fb4393085bebdd6568af8` (`deps.lock`; until 2026-12-26 at
 `aeb1439a7209`, where entries 1 to 17 were found); every file and line below is of that commit,
@@ -14,25 +15,40 @@ file and line, what it does to a port, and what a report still needs.
 
 | # | What | State |
 |---|---|---|
-| 1 | The learning run's stamp needs `cksum` and `stat`; spruceOS has neither | ready to report |
-| 2 | `pmu diagnose` takes the patcher's `Killed` notice for an out-of-memory kill | ready to report |
-| 3 | `UA_GL_ARENA=1` never opens with Unity 2022.3.60f1 on PowerVR | cause not known yet |
-| 4 | No rows for Unity 2022.3.60f1 arm64: buffer pool, present point, code layout | a contribution, not a bug |
-| 5 | The 2022.3 Mono has no `mono_unity_runtime_invoke_info` | a contribution, not a bug |
-| 6 | The mono-arm64 route works on Unity 2022.3.60f1, a line `mono-arm64.md` does not name | a result to send |
-| 7 | `pmu-dev.sh` without a tool's name prints `pmu.sh`'s usage, not its tools | ready to report |
-| 8 | A message a game logs every frame fills the log; the runtime cannot thin it out | an idea |
-| 9 | `plugins.md` says GOG builds catch Galaxy's failures; this one does not | a note for its docs |
-| 10 | The Mono a port ships is built from a branch's head, not a pinned commit | a note |
-| 11 | The frame steps on the Smart Pro are 16.8 ms, `ua_host` reads 63.05 Hz | to be checked first |
-| 12 | The 2022.3 Mono is built without the `thread-exit` patch: a thread that ends crashes the game | a contribution: the patch, proven on the handheld, with its `symptoms.toml` row and doc lines |
-| 13 | `shot.req` at a render size on this handheld saves a quarter of the scaled picture | ready to report; cause not read |
-| 14 | Neither `UA_SWAP_INTERVAL=0` nor `UA_FB_FLIP=mailbox` lifts the wait for the display's step on the Smart Pro | a gap in the docs; ready to report |
-| 15 | A setup from a game folder leaves the files beside the data folder in `gamedata/` | ready to report |
-| 16 | PortMaster's pmcheck ends with three errors a port of the mono-arm64 template cannot clear | upstream has cleared two since; `min_glibc` is left: ready to report |
-| 17 | `[hitch]` is written for nearly every frame where a game's usual frame is over 50 ms | a note; ready to report |
-| 18 | `pmu contribute` cannot pass its tests on an x86-64 computer | ready to report |
-| 19 | A donor names the folder it was built in, and a package carries the donors | ready to report |
+| 1 | The learning run's stamp needs `cksum` and `stat`; spruceOS has neither | reported: issue 59 |
+| 2 | `pmu diagnose` takes the patcher's `Killed` notice for an out-of-memory kill | reported: issue 60 |
+| 3 | `UA_GL_ARENA=1` never opens with Unity 2022.3.60f1 on PowerVR | cause not known yet; told in issue 66 |
+| 4 | No rows for Unity 2022.3.60f1 arm64: buffer pool, present point, code layout | a contribution, not a bug; told in issue 66 |
+| 5 | The 2022.3 Mono has no `mono_unity_runtime_invoke_info` | a contribution, not a bug; told in issue 66 |
+| 6 | The mono-arm64 route works on Unity 2022.3.60f1, a line `mono-arm64.md` does not name | sent: pull request 58 (the doc's line, the game's row) and issue 66 |
+| 7 | `pmu-dev.sh` without a tool's name prints `pmu.sh`'s usage, not its tools | told in issue 66 |
+| 8 | A message a game logs every frame fills the log; the runtime cannot thin it out | an idea; told in issue 66 |
+| 9 | `plugins.md` says GOG builds catch Galaxy's failures; this one does not | a note for its docs; told in issue 66 |
+| 10 | The Mono a port ships is built from a branch's head, not a pinned commit | a note; told in issue 66 |
+| 11 | The frame steps on the Smart Pro are 16.8 ms, `ua_host` reads 63.05 Hz | not checked yet; told so in issue 66 |
+| 12 | The 2022.3 Mono is built without the `thread-exit` patch: a thread that ends crashes the game | sent: pull request 58, the patch with its `symptoms.toml` row and doc lines |
+| 13 | `shot.req` at a render size on this handheld saves a quarter of the scaled picture | reported: issue 63; cause not read |
+| 14 | Neither `UA_SWAP_INTERVAL=0` nor `UA_FB_FLIP=mailbox` lifts the wait for the display's step on the Smart Pro | a gap in the docs; told in issue 66 |
+| 15 | A setup from a game folder leaves the files beside the data folder in `gamedata/` | reported: issue 62 |
+| 16 | PortMaster's pmcheck ends with three errors a port of the mono-arm64 template cannot clear | upstream has cleared two since; `min_glibc` reported: issue 61 |
+| 17 | `[hitch]` is written for nearly every frame where a game's usual frame is over 50 ms | a note; told in issue 66 |
+| 18 | `pmu contribute` cannot pass its tests on an x86-64 computer | reported: issue 64 |
+| 19 | A donor names the folder it was built in, and a package carries the donors | reported: issue 65 |
+
+Where they went, all on wild1walker/portmaster-unity:
+[pull request 58](https://github.com/wild1walker/portmaster-unity/pull/58) (entry 12, with entry 6's
+doc line and the game's row), the issues
+[59](https://github.com/wild1walker/portmaster-unity/issues/59) (entry 1),
+[60](https://github.com/wild1walker/portmaster-unity/issues/60) (2),
+[61](https://github.com/wild1walker/portmaster-unity/issues/61) (16),
+[62](https://github.com/wild1walker/portmaster-unity/issues/62) (15),
+[63](https://github.com/wild1walker/portmaster-unity/issues/63) (13),
+[64](https://github.com/wild1walker/portmaster-unity/issues/64) (18) and
+[65](https://github.com/wild1walker/portmaster-unity/issues/65) (19), and the port's own
+report, [issue 66](https://github.com/wild1walker/portmaster-unity/issues/66), which tells the
+rest: entries 3 to 11, 14 and 17. Each was read back from GitHub after it was posted and is the
+text it was posted from. An agent wrote them, and each says so: the issues at their end, the
+pull request in its first comment (its body is `pmu contribute`'s own text).
 
 ## 1. The learning run's stamp needs `cksum` and `stat`
 
@@ -205,6 +221,15 @@ file and line, what it does to a port, and what a report still needs.
   port is built on that branch until upstream has the patch (`tools/deps-fix.sh`). A
   contribution as `docs/llm-port.md`, step 9, wants it also needs the `symptoms.toml` row and
   its doc line.
+- **Sent** 2026-12-26 as pull request 58, prepared and posted by upstream's own `pmu contribute`:
+  the branch `contrib/mono64-thread-exit` of the owner's fork, one commit, five files. The patch
+  file; `build-mono.sh`'s comment that names the lines with one; the row `mono64-thread-exit` in
+  `docs/compat/symptoms.toml`, whose signature is frame 1 above; `docs/mono-arm64.md` in two
+  places (the lines the route was checked with, and the crash's paragraph); the game's row in
+  `docs/compat/games.md`. Upstream's tests passed before it was posted, in an image with Python
+  (entry 18). The row's signature matches one line of `build/scn/explore-quit/run.log` and none
+  of `build/scn/final-quit/run.log`, the same way back with the patch. What to do when upstream
+  has it: `AGENTS.md`, "What upstream should hear".
 
 ## 13. `shot.req` at a render size saves a quarter of the scaled picture
 
@@ -254,6 +279,10 @@ file and line, what it does to a port, and what a report still needs.
   folder's contents, not the folder. `tools/port/rehearse.sh:97` copies the folder itself, so
   its whole copy is that one entry: the rehearsal's `gamedata/` held the placeholder alone
   afterwards, and does not show this.
+- **Also**, found 2026-12-26: a file the game reads from beside its data folder does not get to
+  where the game then looks, in either layout. Streets of Rogue's DLC is one such file
+  (`docs/PORTLOG.md`, "the Character Pack"); the port's `post_install` hook copies it. Reported
+  with this entry.
 - **For a report**: the lines above.
 
 ## 16. pmcheck's errors in a package of the mono-arm64 template

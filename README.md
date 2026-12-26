@@ -42,7 +42,7 @@ the GPU cannot read to ASTC). Nothing is emulated and no engine is reimplemented
 | `TSPHARDWAREFACTS.md` | the TrimUI Smart Pro this is tested on |
 | `docs/GAMEFACTS.md` | what the game's build is and needs |
 | `docs/PORTLOG.md` | each run on the handheld: what was measured, what was changed |
-| `docs/UPSTREAM.md` | what portmaster-unity should hear from this port (nothing sent yet) |
+| `docs/UPSTREAM.md` | what portmaster-unity was told of this port: one pull request and eight issues (2026-12-26) |
 | `deps.lock`, `tools/bootstrap.sh` | the pinned portmaster-unity checkout (`deps/portmaster-unity`) |
 | `tools/deps-fix.sh` | the one commit on top of the pin that the port is built with, until upstream has it |
 | `tools/env.sh` | the shell setup: `. tools/env.sh` |
@@ -102,8 +102,12 @@ as issues here, with `ports/streetsofrogue/patchlog.txt` (the setup) and
 It is not in PortMaster. Open before a pull request to PortMaster-New: tests on its other
 firmwares (`port/testing_thread.txt` is the post for its testing channel), a screenshot captured
 on a 4:3 screen, which this handheld's 1280x720 panel cannot give and which is the one error
-PortMaster's pmcheck has for the package, and a cover. `docs/UPSTREAM.md` has what
-portmaster-unity should hear from this port.
+PortMaster's pmcheck has for the package, and a cover.
+
+`docs/UPSTREAM.md` has what portmaster-unity was told of this port: its
+[pull request 58](https://github.com/wild1walker/portmaster-unity/pull/58), the patch without
+which the game freezes on its way back to the main menu (the port carries it meanwhile:
+`tools/deps-fix.sh`), and its issues 59 to 66.
 
 The plan the port was made by is in `.hermes/plans/`. `AGENTS.md` has the rules for working here.
 

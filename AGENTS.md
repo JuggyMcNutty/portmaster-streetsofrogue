@@ -40,15 +40,19 @@ this project follows step by step.
 A bug or a gap found in portmaster-unity goes into `docs/UPSTREAM.md` when it is found, not
 afterwards: the date, the log's own line, upstream's file and line at the pinned commit, what it
 does to a port, and what a report still needs. Check every line cited there against its source
-before it is committed. Nothing in that file is reported until the port is done and the owner
-says so (rule 6).
+before it is committed. Nothing in that file is reported until the owner says so (rule 6).
+Entries 1 to 19 were, on 2026-12-26: upstream's pull request 58 and its issues 59 to 66 (the
+file's table says which entry went where). A later entry waits for the owner's word again. A
+report is written from its entry, carries its own log lines (the logs are on this computer
+only), says that an agent wrote it, and is read back from GitHub after it is posted.
 
 A fix prepared for upstream is a branch in the checkout, named in its entry. No build from such
 a branch goes onto the handheld before the owner has said yes to that build.
 
 One has that yes (2026-12-25): `thread-exit-2022.3`, entry 12, the pinned commit and one file
-more. Without it the game freezes on its way back to the main menu, so the port is built with
-the checkout on that branch until upstream has the patch. `deps/` is not tracked:
+more, sent to upstream as its pull request 58 on 2026-12-26. Without it the game freezes on its
+way back to the main menu, so the port is built with the checkout on that branch until upstream
+has the patch. `deps/` is not tracked:
 `tools/deps-fix.sh` makes the branch from the pin, or checks the one that is there, and
 `tools/bootstrap.sh` goes back to the pin. When upstream has the patch for the 2022.3 line, move
 the pin (`deps.lock` says how); the script then says there is nothing to do, and it and this
@@ -244,6 +248,25 @@ tools/tsp-scn.sh clean                                        # the runs' data f
 - To map a menu, step through a long run with a press and a screenshot at a time (upstream's
   `tools/device/drive.sh` shows how: `input.req`, then `shot.req`). Every step is a login, so
   never while measuring.
+
+## The public repository and its releases
+
+`origin` is github.com/JuggyMcNutty/portmaster-streetsofrogue, public since 2026-12-26. A push
+and a release are the owner's word each time (rule 6).
+
+- **Before a push**: `tests/run.sh` with the new files staged. Its hygiene check refuses a home
+  folder's path in a tracked file: write `$HOME`.
+- **`refs/backup/main-before-scrub`** is this checkout's history from before the first push; its
+  plan has this computer's home folder in eight lines. It is never pushed: push `main` and a
+  tag by name, never with `--mirror`.
+- **A release** has the first one's shape (`2026.12.26`): an annotated tag by date on `main`'s
+  head, marked pre-release, `port/out/streetsofrogue.zip` as its one file, and notes with the
+  zip's sha256, what was run with it and what was not. Before it: `pmu port new` changes
+  nothing, `tools/pkg-names.sh` on the zip, both rehearsals, and a setup on the handheld with
+  that very zip. Afterwards download the file without a login and compare its sha256.
+- `tools/dev-ssh.sh` and the plan carry the handheld's address on the owner's network and
+  spruceOS's stock login, as the plan decided. Any other password stays out of tracked files:
+  it goes on the command's own line.
 
 ## Commands
 
