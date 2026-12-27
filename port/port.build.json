@@ -61,10 +61,10 @@
    "Right Stick": "Aim",
    "R2": "Attack",
    "L2": "Special ability",
-   "B": "Interact (hold: extra info)",
-   "A": "Cancel, quick-use health item",
-   "Y": "Inventory",
-   "X": "Missions (hold: teleport to objective)",
+   "B (some firmwares: A)": "Interact (hold: extra info)",
+   "A (some firmwares: B)": "Cancel, quick-use health item",
+   "Y (some firmwares: X)": "Inventory",
+   "X (some firmwares: Y)": "Missions (hold: teleport to objective)",
    "L1 / R1": "Cycle weapons",
    "D-Pad": "Use toolbar items",
    "Select": "Character stats",
@@ -102,7 +102,10 @@
    "winbcl": "auto",
    "name": "StreetsofRogue",
    "package": "com.pmunity.streetsofrogue",
-   "args": []
+   "args": [
+    "--blit",
+    "auto"
+   ]
   },
   "wwise": {
    "banks": ""
@@ -111,7 +114,8 @@
    "banks": ""
   },
   "runtime": {
-   "UA_PAD_NAME": "Xbox Wireless Controller"
+   "UA_PAD_NAME": "Xbox Wireless Controller",
+   "UA_PRESENT_THREAD": "full"
   },
   "runtime_low": {},
   "runtime_lowmem": {},

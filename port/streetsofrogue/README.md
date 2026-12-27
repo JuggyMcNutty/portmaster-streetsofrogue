@@ -36,13 +36,19 @@ does not show, install it on a computer and copy its folder `Character Pack` int
 Saves and settings: `ports/streetsofrogue/data/`. PortMaster's exit hotkey quits. The game's options
 (pointer mode, keys, ...) are in `ports/streetsofrogue/port.env`; `log.txt` is the last run's log.
 
+The first start asks for a controller (choose Gamepad) and then shows a short settings menu:
+leave it with Done, and answer Yes within ten seconds when the game asks whether the picture
+looks right (the cursor starts on No). Both come at every start until the game's tutorial is
+finished. The game draws them at 1024x768, scaled to the handheld's screen, and from Done on at
+the screen's own size.
+
 On a small handheld the game's lighting costs half the frame rate. On the TrimUI Smart Pro it
 runs at 15 to 19 frames a second as it starts, and at 30 with Settings, Graphics, Lighting Type
 set to None. The game uses the setting from its next start.
 
 What the port changes: it answers the game's Steam calls as a PC without Steam does. Every start
 is told that Steam is not running, and no user, ownership or DLC is faked
-([`steamstub.c`](https://github.com/wild1walker/portmaster-unity/blob/1d69e78b9147b2483b8fb4393085bebdd6568af8/runtime/host/steamstub.c)).
+([`steamstub.c`](https://github.com/wild1walker/portmaster-unity/blob/1ca7998707acd4c19d72e6593578d90bf51d7c9c/runtime/host/steamstub.c)).
 Epic's library is a stand-in too, which gives the game no platform. The setup leaves out the
 game's one call into GOG Galaxy's library, which no copy of the game has. The Character Pack's
 file is copied from your copy as it is, and the game's own check for it is not touched. The
@@ -56,15 +62,20 @@ stores' services are not there: no achievements, no Workshop, no online play thr
 | Right Stick | Aim |
 | R2 | Attack |
 | L2 | Special ability |
-| B | Interact (hold: extra info) |
-| A | Cancel, quick-use health item |
-| Y | Inventory |
-| X | Missions (hold: teleport to objective) |
+| B (some firmwares: A) | Interact (hold: extra info) |
+| A (some firmwares: B) | Cancel, quick-use health item |
+| Y (some firmwares: X) | Inventory |
+| X (some firmwares: Y) | Missions (hold: teleport to objective) |
 | L1 / R1 | Cycle weapons |
 | D-Pad | Use toolbar items |
 | Select | Character stats |
 | Start | Pause menu |
 | Select + Start | Quit |
+
+Which face button is which depends on the firmware's button map. Where it goes by position, the
+bottom button (printed B on most handhelds) interacts: so on a TrimUI Smart Pro under spruceOS.
+Where it goes by the printed letters, the button printed A interacts, and the game's own prompts
+name the printed buttons: so on an R36H under dArkOS.
 
 ## Licences
 
