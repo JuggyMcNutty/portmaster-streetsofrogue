@@ -39,8 +39,13 @@ Saves and settings: `ports/streetsofrogue/data/`. PortMaster's exit hotkey quits
 The first start asks for a controller (choose Gamepad) and then shows a short settings menu:
 leave it with Done, and answer Yes within ten seconds when the game asks whether the picture
 looks right (the cursor starts on No). Both come at every start until the game's tutorial is
-finished. The game draws them at 1024x768, scaled to the handheld's screen, and from Done on at
-the screen's own size.
+finished. The game draws them at 1024x768, and from the Yes on at the screen's own size.
+
+On a TrimUI Smart Pro (a PowerVR GPU) those first screens are scaled to the screen. On an R36H
+(a Mali GPU, 640x480) only their bottom left part shows, with most of the menu off the screen,
+and other handhelds without a PowerVR GPU should show them the same way. The way through
+there: the interact button for Gamepad, down four times, interact for Done, then left and
+interact for Yes.
 
 On a small handheld the game's lighting costs half the frame rate. On the TrimUI Smart Pro it
 runs at 15 to 19 frames a second as it starts, and at 30 with Settings, Graphics, Lighting Type

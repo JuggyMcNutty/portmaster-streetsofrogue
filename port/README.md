@@ -14,8 +14,13 @@ route). Saves and settings are in `ports/streetsofrogue/data/`; the game's optio
 The first start asks for a controller (choose Gamepad) and then shows a short settings menu:
 leave it with Done, and answer Yes within ten seconds when the game asks whether the picture
 looks right (the cursor starts on No). Both come at every start until the game's tutorial is
-finished. The game draws them at 1024x768, scaled to the handheld's screen, and from Done on at
-the screen's own size.
+finished. The game draws them at 1024x768, and from the Yes on at the screen's own size.
+
+On a TrimUI Smart Pro (a PowerVR GPU) those first screens are scaled to the screen. On an R36H
+(a Mali GPU, 640x480) only their bottom left part shows, with most of the menu off the screen,
+and other handhelds without a PowerVR GPU should show them the same way. The way through
+there: the interact button for Gamepad, down four times, interact for Done, then left and
+interact for Yes.
 
 On a small handheld the game's lighting costs half the frame rate. On the TrimUI Smart Pro it
 runs at 15 to 19 frames a second as it starts, and at 30 with Settings, Graphics, Lighting Type
@@ -76,7 +81,6 @@ setup-rs/tools/pmu.sh port new streetsofrogue --out <port folder>   # reads <por
 DONORS=<donor folder> setup-rs/tools/pmu.sh port package <port folder>   # -> <port folder>/out/streetsofrogue.zip
 ```
 
-Until portmaster-unity has its thread-exit patch for the 2022.3 line, build Mono with the 2021.3
-line's: in the checkout, copy `tools/mono64/patches/thread-exit-2021.3.patch` to
-`tools/mono64/patches/thread-exit-2022.3.patch` before `build-mono.sh`. Without it the game
-freezes on its way back to the main menu.
+Build from portmaster-unity's commit `1ca7998` (2026-12-26) or a later one: its Mono then has
+the thread-exit patch for the 2022.3 line (`tools/mono64/patches/thread-exit-2022.3.patch`),
+without which the game freezes on its way back to the main menu.

@@ -39,7 +39,7 @@ file and line, what it does to a port, and what a report still needs.
 | 17 | `[hitch]` is written for nearly every frame where a game's usual frame is over 50 ms | a note; told in issue 66 |
 | 18 | `pmu contribute` cannot pass its tests on an x86-64 computer | reported: issue 64 |
 | 19 | A donor names the folder it was built in, and a package carries the donors | reported: issue 65 |
-| 20 | A game that sets a size larger than the window is drawn at that size and cut off: with `--blit never`, the converter's default, Unity makes no blit | reported: issue 67; `--blit auto` not run on the SDL path yet |
+| 20 | A game that sets a size larger than the window is drawn at that size and cut off; `--blit auto` cures it on a PowerVR only, `always` on a Mali too | reported: issue 67, and the R36H's runs in two comments there |
 | 21 | `UA_PRESENT_THREAD=full` at the panel's size on an R36H: 19.9 to 22.3 frames a second | a measurement; told in a comment on issue 66 |
 | 22 | `porting.md` gives the R36S class no swap; dArkOS4Clone has 1 GiB of zram, and this game runs on it | a note; told in a comment on issue 66 |
 | 23 | `input.md` has PortMaster's maps by position; on dArkOS4Clone the port gets a stock line by the printed letters | reported: issue 68 |
@@ -404,7 +404,7 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
 - **For a report**: the lines above. An idea: `port package` could look in the donors for the
   home folder and the login, as `pmu contribute` does in a diff, and say so.
 
-## 20. A game that sets a size larger than the window is drawn at that size and cut off: with `--blit never`, the converter's default, Unity makes no blit
+## 20. A game that sets a size larger than the window is drawn at that size and cut off; `--blit auto` cures it on a PowerVR only, `always` on a Mali too
 
 - **Seen** 2026-12-26 on an R36H (dArkOS4Clone 20261126, RK3326, Mali-G31, SDL's KMSDRM, a
   640x480 panel; `docs/PORTLOG.md`), `build/r36h/runs/trace1/` and `trace2/`. The game's own
@@ -438,7 +438,7 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
   `[fbdev] the EGL driver presents the whole screen itself (host flips before)`, and the
   display engine's layer (`/sys/class/disp/disp/attr/sys`) stood at
   `crop[   0,   0, 720,1280] frame[   0,   0, 720,1280]` with that box on the screen.
-- **The cause** (found that evening): the blit type. `pmu android-data` sets
+- **On the Smart Pro the blit type cures it** (found that evening). `pmu android-data` sets
   `PlayerSettings.androidBlitType` to 1, Never, unless it is told otherwise
   (`setup-rs/crates/androiddata/src/args.rs:379`, `docs/android-data.md:94`), and with Never
   Unity makes no blit, whatever its line says. With `args = ["--blit", "auto"]` under
@@ -458,6 +458,31 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
   size the blit stays for that start: after the first menu's Done, the window's own size set
   again (`[fbdev] window 1280x720: the whole screen`), the traced frames still end with one
   draw into `fb0 1280x720`, 4.5 to 4.9 ms of the GPU's time each (`first-blit-yes/`).
+- **On the R36H `--blit auto` changes nothing** (the same night, the package with it set up
+  there: `PlayerSettings.androidBlitType = 2`, the Smart Pro's game file byte for byte;
+  `build/r36h/runs/cand-first-nopt/`, `cand-first-pt/`). The shim's five lines are the
+  release's, and each traced frame after them still has twelve passes and ends
+  `[gl]   fb0 1024x768 clear=- draws 421 verts 24840 inval=start:- end:- gpu 23.97 ms`
+  (`UA_PRESENT_THREAD=0`), or with the present thread
+  `[gl]   fb1 1024x768 clear=- draws 421 verts 24840 inval=start:- end:- gpu 25.25 ms`,
+  a frame of the host's. `shot.req` has the dialog 264x166 at 376,13, off the right edge:
+  the bottom left 640x480 of the 1024x768 picture, as released. The window's picture
+  (`wshot-1`) and the panel read from KMS at a start of the port as installed are that
+  screenshot pixel for pixel.
+- **Why: Unity's player chooses by the GPU's name.** Read in the 2022.3.60f1 arm64 player's
+  `libunity.so`, the donor's file byte for byte, with the names of the editor's
+  `libunity.sym.so` (`build/unity-xref.py`; the listings are under `build/`, Unity's own code,
+  never tracked). `ContextGLES`'s
+  `OnPostCreateSurface` prints the fallback line when the surface's size is not the size
+  asked for, and puts the window's buffers back to 0, 0. Whether a blit then follows is
+  `CheckAutoBlitType()`: with Never none; with Auto, for a size of the game's own, only where
+  `IsBlitRequiredDueToResolutionMismatch()` is true. That function reads three flags which
+  `gles::InitCaps` sets from the renderer's string: the one for "PowerVR" or "Apple", or the
+  two for "Mali" and for an OpenGL ES 2 only GPU together. Its message on that way is
+  `Unable to use fast blit path on PowerVR-based devices.` (printed where ua_host's log does
+  not get it: none of the Smart Pro's logs has it). So Auto blits on the Smart Pro's GE8300
+  and not on the R36H's Mali-G31, where it counts on Android's scaler as Never does. The
+  function sets its flag and never clears it: the blit that stays once a size was set.
 - **Upstream**: `docs/runtime.md:141`, "Resize requests stay inside the window: ... an
   `ANativeWindow_setBuffersGeometry` larger than the window is cut to it".
   `runtime/android/native_window.c:183` cuts a request only where a largest size is set, and
@@ -472,11 +497,23 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
 - **Effect**: a desktop game that sets a size of its own shows a part of its picture where the
   window is smaller, on either display path. Here: the game's first screens, at every start
   until its tutorial is done.
-- **Not known**: `--blit auto` on the SDL path (the R36H has not run it); whether `auto`
-  draws straight into the window on a Mali as it does on this PowerVR; other Unity versions.
-- **For a report**: the lines above. What would serve a port: a row in `symptoms.toml` under
-  Unity's line that names `--blit auto`, or the converter choosing it where a game's code sets
-  a size; and the `[fbdev] window` line only where something scales.
+- **`--blit always` cures it on the R36H** (later that night; the tracked port with that word
+  changed, `PlayerSettings.androidBlitType = 0`, set up there by its own setup;
+  `build/r36h/runs/always-setup/`, `always-tut/`). The first dialog stands whole in the
+  middle of the panel, 170x104 at 235,188, 0.625 of its size, at 16.0 frames a second for the
+  24.0 of the cut picture, since Unity now draws all of the 1024x768. Where the game sets no
+  size, the tutorial's level, the blit goes on: 23.3 frames a second (windows 23.2 to 23.4;
+  median frame 42.1 ms) for 23.7 with Auto (23.5 to 23.9; 41.5 ms), 100 s with no login each,
+  the same share of throttled seconds, one run each.
+- **Not known**: `--blit always` on the Smart Pro (not run: its blit pass took 4.2 to 4.9 ms
+  where Auto made it); other Unity versions' rule.
+- **For a report**: the lines above. What would serve a port: the host standing in for
+  Android's scaler (a frame of the size asked for as framebuffer 0, scaled onto the window:
+  the present thread already holds Unity's frames); until then a row in `symptoms.toml` under
+  Unity's line that names `--blit auto` for a PowerVR and `--blit always` elsewhere, with its
+  price; and the `[fbdev] window` line only where something scales.
+- **Reported** 2026-12-26 as issue 67, written before the R36H's run; that run and Unity's
+  rule went into a comment there the same night, and what Always did into a second one.
 
 ## 21. `UA_PRESENT_THREAD=full` at the panel's size on an R36H: 19.9 to 22.3 frames a second
 
@@ -490,8 +527,15 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
 - **Upstream**: `docs/runtime.md:111` has `full` as "opt-in, a measurement so far", with no clear
   gain in one game and 38 to 46 - 48 in another; `docs/porting.md:1103` names the two settings
   for this class at a render size.
-- **Effect**: an eighth more at the panel's size in this game, and nothing more from the GL
-  thread on a handheld this hot.
+- **Again** the same night, with the package that ships it (`build/r36h/runs/cand-tut`): 23.7
+  (41.5 ms; windows 23.5 to 23.9) over 120 s with no login, the same scene by its last
+  screenshot (123 of 307,200 pixels differ from `tut-pt2`'s), the clock at a median of
+  1008 MHz. And where the game draws 1024x768, its first dialog: 24.0 with it (41.4 ms, 190 s;
+  `cand-tut-void`) for 17.3 as released, and with the traces on 23.7 (`cand-first-pt`) for
+  17.9 with `UA_PRESENT_THREAD=0` (55.3 ms; `cand-first-nopt`).
+- **Effect**: an eighth more at the panel's size in this game (the afternoon's pair: the
+  night's 23.7 came at a higher clock, with no run without the thread beside it), a third
+  more at its first dialog, and nothing more from the GL thread on a handheld this hot.
 - **For a report**: one game, one scene, one handheld, charging and hot. A figure for the doc's
   row, no bug.
 

@@ -659,3 +659,83 @@ as well as the words.
   on the player's own data. It left three of Unity's archived analytics events (12 files) and
   a rewritten preferences file there; no save changed (293 files before, 305 after). The runs'
   lines are off the activity log again (423 lines), and their data folders off the card.
+
+## 2026-12-26, the night: the next package on the R36H
+
+The owner said at 21:31 that the R36H was free. Its menu was up, and it had not been restarted
+since 15:06: the sticks still read as pushed, so every scripted run left them out of the pad's
+map again.
+
+- **Installed by hand**, as the README tells a player: the evening's zip
+  (`build/cand-b/streetsofrogue.zip`) unzipped over the port in `/roms/ports`, the Steam folder
+  into `gamedata` again (116 s) and the setup's marker removed. The unzip takes harbourmaster's
+  line off the launcher and its keys off `port.json`.
+- **The setup**: 10 min 16 s by its own log (21:38:18 to 21:48:34), three presses of A on the
+  pad's node, `PlayerSettings.androidBlitType = 2`, the Character Pack found,
+  `setup finished: 438 MB`. 268 MB were available at the least, 47 MB went to swap, the SoC
+  reached 80.8 C. The game file is the Smart Pro's and both rehearsals', byte for byte. The
+  learning run came again (90 s: "once after each update").
+- **The first screens are cut off as before.** The start after the setup, as installed: the
+  panel, read from KMS, has the first dialog 264x166 at 376,13, off the right edge, the bottom
+  left 640x480 of the game's 1024x768. `--blit auto` does nothing on this handheld. Unity's
+  player makes that blit by the GPU's name, for a PowerVR and not for this Mali-G31
+  (`docs/UPSTREAM.md`, 20, has the traces and where that was read). So the cure of the evening
+  is the Smart Pro's only, and both READMEs say now what each of the two shows and the way
+  through on the R36H.
+- **The present thread holds.** `[present] UA_PRESENT_THREAD: Unity's 640x480 frames shown by a
+  present thread`. The first dialog, untouched, 190 s: 24.0 frames a second (median frame
+  41.4 ms; `cand-tut-void`), for 17.3 as released (`start2`). With the shim's and the GL's
+  traces on, 40 s of it: 23.7 (`cand-first-pt`), for 17.9 with `UA_PRESENT_THREAD=0` (55.3 ms;
+  `cand-first-nopt`). The tutorial's level, standing, 120 s with no login: 23.7
+  (windows 23.5 to 23.9; median 41.5 ms, p90 45.9, worst 83; `cand-tut`), for 19.9 and 19.4
+  as released and 22.3 in the afternoon's one run with it. The same scene by its last
+  screenshot (123 of 307,200 pixels differ from that run's), Mono's heap 240 MB. The clock
+  stood at a median of 1008 MHz (816 in the afternoon), the SoC at 81.2 to 84.2 C; 110 MB
+  were available at the least, and the game held 1,192 MB at most, up to 548 of them in zram.
+- **A run was lost to this computer, not to the handheld.** At 22:03:27 `~/.ssh/known_hosts`
+  here was emptied, 15 s into the run. Not found by what: no script of this project writes
+  the file, ssh's own rewriting leaves a `known_hosts.old` and there was none, and the folder
+  itself changed 6 s later. `sshpass` then ends with status 6 and no word, the run's stepping
+  could not log in, and the game stood at its first dialog until it was ended from here
+  (`cand-tut-void`). Both handhelds' keys were taken again after a look at who answered: the
+  R36H by its MAC and its time of start, the Smart Pro by the four checksums left on its card.
+- **`--blit always` cures it here**, at a small price. An experiment's package, never to be
+  released: the tracked port with that one word changed (`build/make-always.sh`; only
+  `setup/setup.env` differs from the zip set up before), rehearsed here first
+  (`PlayerSettings.androidBlitType = 0`). Its setup on the R36H ran without hands
+  (`build/r36h/setup-go.sh`: the deploy, A at the patcher's three stops, each after a look at
+  the setup's log): 10 min 13 s (22:53:50 to 23:04:03), `setup finished: 438 MB`. The start
+  after it, as installed: the first dialog whole and in the middle, 170x104 at 235,188, which
+  is 0.625 of its size, at 16.0 frames a second (three windows of 10 s), for 24.0 cut off:
+  Unity now draws all of the 1024x768 and scales it. In the tutorial's level, standing, with
+  no login (`always-tut`, started as `cand-tut` was, the SoC under 64 C): 23.3 frames a second
+  over 10 windows (23.2 to 23.4; median frame 42.1 ms, p90 46.3, worst 71), for 23.7 with
+  Auto over the same length (23.5 to 23.9; 41.5 ms, 45.7, 83). The clock was at 816 MHz or
+  under in 12 or 13 of 25 samples in both, the SoC at 81.5 to 84.2 C, and the last
+  screenshots show one scene (659 of 307,200 pixels differ). So the blit costs 0.4 frames a
+  second, 0.6 ms a frame, on this Mali at 640x480: one run each. On the Smart Pro the same
+  pass took 4.2 to 4.9 ms at 1280x720, of frames of 66 ms and of 33.
+- **The package of the tracked port** has `--blit auto` still, and READMEs that say what each
+  handheld shows at the first start and the way through on the R36H:
+  `port/out/streetsofrogue.zip`, 40,062,784 bytes, sha256 `58998cc8b0c8...`, of which
+  `README.md` alone differs from the zip set up here first. Both rehearsals passed with those
+  READMEs' first wording (`build/rehearse-cand-c.sum`), and `tools/pkg-names.sh` finds
+  nothing in it.
+- **Upstream**: two comments on issue 67, each read back: this handheld's traces with Unity's
+  rule, then what Always did. The second was edited once, minutes after it went out: its
+  first wording called it a correction that Auto's blit stays once a size was set, which the
+  report itself had said in its next sentence. It is now what it adds: why it stays.
+- **Left on the card**: the experiment's package, set up: the game with Always (file
+  `9ebae33d...`), the tracked `port.env`, the README of the commit before this one, which
+  says "scaled to the handheld's screen" and is right of that package. The runs' folders and
+  what they left in `/tmp` are gone. The player's data has 236 files, for 211 before the
+  night's first setup. The tracked package goes back on with
+  `build/r36h/setup-go.sh port/out/streetsofrogue.zip <name>`, 18 minutes.
+- **Open, the owner's choice**: what the next package does about the first screens where the
+  GPU is no PowerVR. (1) As tracked: Auto and the README's words. (2) Always where no PowerVR
+  driver runs, Auto where one does: a `pre_convert` hook of the port's can set the
+  converter's option, since the setup sources it in its own shell; it would not be asked
+  again by a setup that was interrupted after the conversion and continued. (3) A second
+  assembly patch that leaves out the game's two calls for 1024x768. (4) Upstream's runtime
+  standing in for Android's scaler, when it does. And still the owner's: a restart with the
+  sticks let go, then a play by hand.

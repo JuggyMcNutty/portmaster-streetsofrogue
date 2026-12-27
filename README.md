@@ -109,11 +109,15 @@ button printed A, where on the Smart Pro it is the bottom one, printed B. The ta
 released port's README is the Smart Pro's, so on the R36H read its B as A, its A as B, its Y as
 X and its X as Y.
 
-`port/` here is ahead of the release, and no package of it is released yet. Its conversion runs
-with `--blit auto`, with which the game's 1024x768 first screens are scaled to the screen: seen
-on the Smart Pro, not run on the R36H yet. It asks for upstream's present thread
-(`UA_PRESENT_THREAD=full`: 22.3 for 19.9 frames a second on the R36H in one run, and nothing on
-the Smart Pro), and its README's table of buttons names both kinds of map.
+`port/` here is ahead of the release, and no package of it is released yet. It has run on both
+handhelds by script. Its conversion runs with `--blit auto`, with which the Smart Pro shows the
+game's 1024x768 first screens scaled to its screen; on the R36H that changes nothing (Unity
+makes the blit for a PowerVR, not for a Mali), and the first screens are cut off there as
+before. `--blit always` shows them whole there, for 0.4 frames a second in play in one run
+each: which way the next package takes is open (`docs/PORTLOG.md`, the night of 2026-12-26).
+It asks for upstream's present thread (`UA_PRESENT_THREAD=full`): 23.7 and 22.3 frames a
+second in the tutorial's level on the R36H for 19.9, and nothing on the Smart Pro. Its README's
+table of buttons names both kinds of map, and says what each handheld shows at the first start.
 
 No other handheld and no other firmware has run it: reports are welcome as issues here, with
 `ports/streetsofrogue/patchlog.txt` (the setup) and `ports/streetsofrogue/log.txt` (the game).

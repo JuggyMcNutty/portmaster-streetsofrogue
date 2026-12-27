@@ -63,6 +63,12 @@ request 58 (2026-12-26): the pin is that merge, and the port is built from the p
   while the menu's setting was Overclock).
 - Its shell is busybox: no `find -quit`, no `stat`, no `timeout`, no `nohup`.
 - Tell the user before a run that the screen will show the game, and what you changed on the card.
+- `tools/dev-ssh.sh` ending with status 6 and no word is `sshpass` meeting ssh's question about
+  a host's key: `~/.ssh/known_hosts` has lost the handheld's line (it was found emptied in
+  the middle of a run, 2026-12-26, by nothing of this project). See who answers first: the MAC
+  (`ip neigh show <address>`) against an earlier scan, and after the login what only this
+  handheld has (its time of start, the port's checksums). Take the key again with one login
+  that has `-o StrictHostKeyChecking=accept-new`. A run in progress ends by its own watcher.
 
 ## IDA Pro
 
@@ -293,11 +299,19 @@ its first lines; `build/r36h/dry.sh` proves it against a stand-in). What working
   2026-12-26 they read as pushed, and the game's menu cursor stayed on its top entry. A run can
   leave them out: `"SDL_GAMECONTROLLERCONFIG=$(cat build/r36h/mask-sticks.map)"`, one more line
   of its `port.env`. Say so with its results.
-- **The game's first screens** come at every start until the tutorial is finished, at 1024x768
-  and, in the released package, cut off (`docs/UPSTREAM.md`, 20; the `--blit auto` of the
-  package after it has not run here yet). By script: `a`, four `down`, `a`, `left`, `a`, each
+- **The game's first screens** come at every start until the tutorial is finished, at
+  1024x768. The tracked port's `--blit auto` scales them on the Smart Pro's PowerVR and leaves
+  them cut off on this Mali; `--blit always` scales them here too (`docs/UPSTREAM.md`, 20).
+  Since the night of 2026-12-26 the card has an experiment's package with Always
+  (`build/make-always.sh`), so they are whole there until the tracked package is set up
+  again. By script, either way: `a`, four `down`, `a`, `left`, `a`, each
   proven by a screenshot, since a press can be lost: `build/r36h/tut.sh` goes that way into the
   tutorial's level and leaves 130 s there with no login.
+- **A package through its setup without hands**: `build/r36h/setup-go.sh <zip> <name>` is the
+  deploy, A at the patcher's three stops (each after a look at the setup's log) and the start
+  after the setup, left at the game's first screen for a read of the panel: 18 minutes.
+  `build/r36h/cool-tut.sh <name>` waits for the SoC to be under 64 C, then runs `tut.sh`:
+  the same start for runs that are compared.
 - **Heat and memory belong to every figure.** The SoC stands at 81 to 85 C in play and the
   kernel holds the clock down; nearly half of the game lies in zram. `scn.sh` writes both every 5 s
   (`scn-mem.log`), and `build/r36h/runsum.py <run> <from s> <to s>` sums a stretch up.
