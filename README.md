@@ -13,14 +13,18 @@ A pre-release, for testing: `streetsofrogue.zip` under
 file of the game is in it.
 
 1. Unzip it into the handheld's ports folder, so that `Streets of Rogue.sh` and the folder
-   `streetsofrogue` lie there side by side. On spruceOS that is `Roms/PORTS` on the card, the one
-   place this has been done. On other firmwares PortMaster's own way should do, the zip unopened
-   in its autoinstall folder; that has not been tried here.
+   `streetsofrogue` lie there side by side. On spruceOS that is `Roms/PORTS` on the card, on
+   dArkOS `/roms/ports`: the two places this has been done. On other firmwares PortMaster's own
+   way should do, the zip unopened in its autoinstall folder; that has not been tried here.
 2. Copy your Linux copy of the game into `streetsofrogue/gamedata/`: GOG's installer (the `.sh`)
    or the game's folder from Steam.
 3. Start Streets of Rogue from the Ports menu. The first start builds the game on the handheld
-   from your copy: 4 to 6 minutes on the test handheld, with about 2 GB free on the card. Then
-   the game starts.
+   from your copy: 4 to 6 minutes on a TrimUI Smart Pro, 10 on an R36H, with about 2 GB free on
+   the card. Then the game starts.
+
+Over an installed earlier release: unzip the new zip over it, copy the game into `gamedata/`
+again and delete the file `streetsofrogue/.setup_done`. The next start then builds the game
+again, and the saves stay. Without that the game runs as the earlier release built it.
 
 It needs a 64-bit (aarch64) handheld with OpenGL ES 3 and two sticks, and a firmware whose glibc
 is 2.30 or newer. The zip's own README has the rest
@@ -42,7 +46,7 @@ the GPU cannot read to ASTC). Nothing is emulated and no engine is reimplemented
 | `TSPHARDWAREFACTS.md` | the TrimUI Smart Pro this is tested on |
 | `docs/GAMEFACTS.md` | what the game's build is and needs |
 | `docs/PORTLOG.md` | each run on the handheld: what was measured, what was changed |
-| `docs/UPSTREAM.md` | what portmaster-unity was told of this port: one pull request and eight issues (2026-12-26) |
+| `docs/UPSTREAM.md` | what portmaster-unity was told of this port: one pull request and ten issues (2026-12-26) |
 | `deps.lock`, `tools/bootstrap.sh` | the pinned portmaster-unity checkout (`deps/portmaster-unity`) |
 | `tools/env.sh` | the shell setup: `. tools/env.sh` |
 | `tools/bin/docker` | podman behind Docker's name, for portmaster-unity's scripts |
@@ -56,7 +60,7 @@ the GPU cannot read to ASTC). Nothing is emulated and no engine is reimplemented
 | `tests/` | `run.sh` (every commit), `docker-shim.sh` (the container engine) |
 | `port/` | the port itself, written by `pmu port new` from `port/port.toml` |
 | `port/patch/` | the port's one patch of the game's code, applied by the setup on the handheld |
-| `port/hooks/` | the setup's one hook: the Character Pack's file, from the player's copy to where the game looks |
+| `port/hooks/` | the setup's two hooks: the Character Pack's file, from the player's copy to where the game looks, and how Unity scales the first screens, by the handheld's GPU |
 | `gamefiles/`, `goggamefiles/` | never committed: the game (the Steam folder, GOG's installer) |
 | `donors/`, `deps/`, `build/` | never committed: Unity's player, the tools' checkout, work files |
 
@@ -90,34 +94,31 @@ sources, and packs it as it was. Two packages of the same tree are the same file
 
 ## Status
 
-A pre-release, run on two handhelds (`docs/PORTLOG.md`).
+A pre-release, run on two handhelds (`docs/PORTLOG.md`). The release `2026.12.27` was set up on
+both from the Steam folder, by script, and nobody had played it by hand when it went out.
 
-On a TrimUI Smart Pro under spruceOS 4.4.2 it was set up from GOG's installer and from the Steam
-folder. Title, menus, floors, the way back to the main menu and a second run work, and the
+On a TrimUI Smart Pro under spruceOS 4.4.2 the port was set up from GOG's installer and from the
+Steam folder. Title, menus, floors, the way back to the main menu and a second run work, and the
 Character Pack loads where the player's copy has it. It runs at 15 to 19 frames a second with
 the game's own lighting and at 30 with its Lighting Type set to None. Its owner played the first
 build; the builds since were run by script, with nobody at the handheld.
 
-On an R36H under dArkOS4Clone (640x480, 1 GB, Mali-G31) the released zip was installed with
-PortMaster's `harbourmaster` and set up from the Steam folder in ten minutes, by script as well;
-nobody has played it there. The game's first screens are cut off on its small panel until a
-screen size is confirmed: A (Gamepad), down to Done, A, then left and A for Yes within ten
-seconds, at every start until the tutorial is finished. After that the picture is whole and the
-tutorial's level runs at 20 frames a second, on 1.2 GB of memory of which nearly half lies in
-the firmware's zram. The face buttons go by their printed letters there: the game's A is the
-button printed A, where on the Smart Pro it is the bottom one, printed B. The table in the
-released port's README is the Smart Pro's, so on the R36H read its B as A, its A as B, its Y as
-X and its X as Y.
+On an R36H under dArkOS4Clone (640x480, 1 GB, Mali-G31) the setup from the Steam folder takes
+ten minutes. The game's first screens are whole on its small panel, and its tutorial's level
+runs at 23 frames a second, on 1.2 GB of memory of which nearly half lies in the firmware's
+zram. The face buttons go by their printed letters there: the game's A is the button printed A,
+where on the Smart Pro it is the bottom one, printed B. The port's README has both in its table.
 
-`port/` here is ahead of the release, and no package of it is released yet. It has been set up
-on both handhelds and run there by script. Its setup chooses by the handheld's GPU how Unity
-brings the game's 1024x768 first screens onto the screen (`port/hooks/blit-by-gpu.sh`):
-`--blit auto` where PowerVR's kernel driver runs, as on the Smart Pro, and `--blit always`
-everywhere else, as on the R36H, since Unity's own rule for Auto leaves a Mali out. Both show
-those screens whole. On the R36H that cost 0.4 frames a second in play, in one run each. It
-asks for upstream's present thread (`UA_PRESENT_THREAD=full`), which gave 22.3 frames a second
-for 19.9 in the tutorial's level on the R36H and does nothing on the Smart Pro. Its README's
-table of buttons names both kinds of map.
+The game draws its first screens at 1024x768, at every start until its tutorial is finished.
+The setup chooses by the handheld's GPU how Unity brings them onto the screen
+(`port/hooks/blit-by-gpu.sh`): `--blit auto` where PowerVR's kernel driver runs, as on the
+Smart Pro, and `--blit always` everywhere else, as on the R36H, since Unity's own rule for Auto
+leaves a Mali out. Both show those screens whole. On the R36H that cost 0.4 frames a second in
+play, in one run each. The port asks for upstream's present thread (`UA_PRESENT_THREAD=full`),
+which gave 22.3 frames a second for 19.9 in the tutorial's level on the R36H and does nothing
+on the Smart Pro. The first release, `2026.12.26`, had neither: on the R36H its first screens
+are cut off until a screen size is confirmed, and its README's table of buttons is the Smart
+Pro's.
 
 No other handheld and no other firmware has run it: reports are welcome as issues here, with
 `ports/streetsofrogue/patchlog.txt` (the setup) and `ports/streetsofrogue/log.txt` (the game).
