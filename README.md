@@ -44,7 +44,6 @@ the GPU cannot read to ASTC). Nothing is emulated and no engine is reimplemented
 | `docs/PORTLOG.md` | each run on the handheld: what was measured, what was changed |
 | `docs/UPSTREAM.md` | what portmaster-unity was told of this port: one pull request and eight issues (2026-12-26) |
 | `deps.lock`, `tools/bootstrap.sh` | the pinned portmaster-unity checkout (`deps/portmaster-unity`) |
-| `tools/deps-fix.sh` | the one commit on top of the pin that the port is built with, until upstream has it |
 | `tools/env.sh` | the shell setup: `. tools/env.sh` |
 | `tools/bin/docker` | podman behind Docker's name, for portmaster-unity's scripts |
 | `tools/donors.sh` | the two donors, built with Unity's editor so that nothing in them names the computer they were built on |
@@ -68,7 +67,7 @@ The plan's Phase 3 and Tasks 4.1 and 4.2 have every step with what it should pri
 
 ```sh
 . tools/env.sh
-tools/bootstrap.sh && tools/deps-fix.sh     # deps/portmaster-unity: the pin, and the one patch more
+tools/bootstrap.sh                           # deps/portmaster-unity at the pinned commit
 tools/donors.sh                              # donors/: Unity's Android player, by Unity's editor
 "$PMUNITY/runtime/build.sh"                  # ua_host, in an arm64 container
 pmu port new streetsofrogue --data gamefiles --out port
@@ -81,12 +80,13 @@ tests/run.sh
 in an arm64 container, emulated here) and writes `port/out/streetsofrogue.zip` and
 `port/out/submission/`. It needs the two donors in `donors/` (`tools/donors.sh`, which needs
 Unity's editor 2022.3.60f1 with Android Build Support: `AGENTS.md`, "Unity's editor"),
-PortMaster's `7zzs.aarch64` in `build/portmaster/` and the .NET 8 SDK. Run `tools/deps-fix.sh`
-before the first package: a Mono built before it has to be built again, with
+PortMaster's `7zzs.aarch64` in `build/portmaster/` and the .NET 8 SDK. The Mono has to be one
+built with upstream's `thread-exit-2022.3.patch`, which the pin has had since 2026-12-26: one
+built before that is built again with
 `"$PMUNITY/tools/mono64/build-mono.sh" 2022.3.60f1 "$PMUNITY_MONO64_WORK"`. After a move of the
-pin (`deps.lock`), build asmpatch again as well, with `"$PMUNITY/tools/asmpatch/build.sh"`:
-`port package` only warns that it is older than its sources, and packs it as it was. Two
-packages of the same tree are the same file, byte for byte.
+pin (`deps.lock`) that changes asmpatch's sources, build asmpatch again as well, with
+`"$PMUNITY/tools/asmpatch/build.sh"`: `port package` only warns that it is older than its
+sources, and packs it as it was. Two packages of the same tree are the same file, byte for byte.
 
 ## Status
 
@@ -119,8 +119,8 @@ gives one now; none is chosen yet), and a cover.
 
 `docs/UPSTREAM.md` has what portmaster-unity was told of this port: its
 [pull request 58](https://github.com/wild1walker/portmaster-unity/pull/58), the patch without
-which the game freezes on its way back to the main menu (the port carries it meanwhile:
-`tools/deps-fix.sh`), and its issues 59 to 66.
+which the game freezes on its way back to the main menu (merged there on 2026-12-26, and the
+port's pin since), and its issues 59 to 66.
 
 The plan the port was made by is in `.hermes/plans/`. `AGENTS.md` has the rules for working here.
 

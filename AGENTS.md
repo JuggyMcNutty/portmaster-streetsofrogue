@@ -47,16 +47,9 @@ report is written from its entry, carries its own log lines (the logs are on thi
 only), says that an agent wrote it, and is read back from GitHub after it is posted.
 
 A fix prepared for upstream is a branch in the checkout, named in its entry. No build from such
-a branch goes onto the handheld before the owner has said yes to that build.
-
-One has that yes (2026-12-25): `thread-exit-2022.3`, entry 12, the pinned commit and one file
-more, sent to upstream as its pull request 58 on 2026-12-26. Without it the game freezes on its
-way back to the main menu, so the port is built with the checkout on that branch until upstream
-has the patch. `deps/` is not tracked:
-`tools/deps-fix.sh` makes the branch from the pin, or checks the one that is there, and
-`tools/bootstrap.sh` goes back to the pin. When upstream has the patch for the 2022.3 line, move
-the pin (`deps.lock` says how); the script then says there is nothing to do, and it and this
-paragraph go.
+a branch goes onto the handheld before the owner has said yes to that build. The one so far,
+entry 12's thread-exit patch for the 2022.3 line, is upstream's own since it merged its pull
+request 58 (2026-12-26): the pin is that merge, and the port is built from the pin alone.
 
 ## The handheld (TrimUI Smart Pro, spruceOS)
 
@@ -218,8 +211,8 @@ tools/tsp-scn.sh clean                                        # the runs' data f
 - **In a level** `start` opens the pause menu: Resume Game, End Run, Main Menu, Settings, Give
   Feedback, Quit. Main Menu asks Yes or No, with the cursor on No.
 - **The way back to the main menu** works since the port's Mono has upstream's thread-exit patch
-  (`tools/deps-fix.sh`). A package built at the bare pin crashes there (`docs/PORTLOG.md`,
-  2026-12-25): such a run ends `stopped`, with status 137. Closing the Graphics menu after a
+  for the 2022.3 line. A Mono built without it crashes there (`docs/PORTLOG.md`, 2026-12-25):
+  such a run ends `stopped`, with status 137. Closing the Graphics menu after a
   change of Lighting Type is such a way back: the game loads its first scene again and shows its
   Settings menu over the title 25 s later.
 - **Lighting Type by script.** `60:down 63:a 67:down 70:down 73:a 77:down 80:down 83:down
@@ -321,7 +314,6 @@ and a release are the owner's word each time (rule 6).
 tests/run.sh                   # the checks that need no handheld and no container engine
 tests/docker-shim.sh           # after a change to tools/bin/docker
 tools/bootstrap.sh             # deps/portmaster-unity at the pinned commit
-tools/deps-fix.sh              # then on the branch the port is built from: the pin and one patch
 tools/donors.sh                # donors/, by Unity's editor, at paths that name nobody
 tools/pkg-names.sh port/out/streetsofrogue.zip    # before a zip goes anywhere: does it name this computer?
 tools/dev-ssh.sh tools/tsp-facts.sh > build/tsp-facts.txt    # the handheld's facts

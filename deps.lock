@@ -2,4 +2,4 @@
 # into deps/portmaster-unity). To move it: put the new commit here, run tools/bootstrap.sh, build
 # again (README.md, "Build"), run tests/run.sh and the rehearsal, then commit this file.
 PMUNITY_URL=https://github.com/wild1walker/portmaster-unity.git
-PMUNITY_COMMIT=1d69e78b9147b2483b8fb4393085bebdd6568af8
+PMUNITY_COMMIT=1ca7998707acd4c19d72e6593578d90bf51d7c9c

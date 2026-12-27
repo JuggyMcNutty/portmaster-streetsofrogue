@@ -5,10 +5,13 @@ reported on 2026-12-26**, at the owner's word (`AGENTS.md`, rule 6): one pull re
 issues there, each written from the entries below. The table says which entry went where. An
 entry added after that day has not been reported, and is not until the owner says so.
 
-Upstream is pinned at `1d69e78b9147b2483b8fb4393085bebdd6568af8` (`deps.lock`; until 2026-12-26 at
-`aeb1439a7209`, where entries 1 to 17 were found); every file and line below is of that commit,
-read again on 2026-12-26. The logs named are under `build/device/` and `build/scn/`, which
-git ignores: they are on the porter's machine only, and a report has to carry its lines itself.
+Upstream is pinned at `1ca7998707acd4c19d72e6593578d90bf51d7c9c` (`deps.lock`), its merge of
+pull request 58, since the evening of 2026-12-26. Entries 1 to 19 cite files and lines of
+`1d69e78b9147b2483b8fb4393085bebdd6568af8`, the pin they were reported at (until 2026-12-26 it
+was `aeb1439a7209`, where entries 1 to 17 were found); entries 20 on cite files the merge did
+not touch, so their lines are the same at both. The logs named are under `build/device/`,
+`build/scn/` and `build/r36h/`, which git ignores: they are on the porter's machine only, and
+a report has to carry its lines itself.
 
 Add an entry when something is found, not afterwards: the date, the log's own line, upstream's
 file and line, what it does to a port, and what a report still needs.
@@ -26,7 +29,7 @@ file and line, what it does to a port, and what a report still needs.
 | 9 | `plugins.md` says GOG builds catch Galaxy's failures; this one does not | a note for its docs; told in issue 66 |
 | 10 | The Mono a port ships is built from a branch's head, not a pinned commit | a note; told in issue 66 |
 | 11 | The frame steps on the Smart Pro are 16.8 ms, `ua_host` reads 63.05 Hz | not checked yet; told so in issue 66 |
-| 12 | The 2022.3 Mono is built without the `thread-exit` patch: a thread that ends crashes the game | sent: pull request 58, the patch with its `symptoms.toml` row and doc lines |
+| 12 | The 2022.3 Mono is built without the `thread-exit` patch: a thread that ends crashes the game | merged 2026-12-26: pull request 58, the patch with its `symptoms.toml` row and doc lines |
 | 13 | `shot.req` at a render size on this handheld saves a quarter of the scaled picture | reported: issue 63; cause not read |
 | 14 | Neither `UA_SWAP_INTERVAL=0` nor `UA_FB_FLIP=mailbox` lifts the wait for the display's step on the Smart Pro | a gap in the docs; told in issue 66 |
 | 15 | A setup from a game folder leaves the files beside the data folder in `gamedata/` | reported: issue 62 |
@@ -232,8 +235,11 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
   places (the lines the route was checked with, and the crash's paragraph); the game's row in
   `docs/compat/games.md`. Upstream's tests passed before it was posted, in an image with Python
   (entry 18). The row's signature matches one line of `build/scn/explore-quit/run.log` and none
-  of `build/scn/final-quit/run.log`, the same way back with the patch. What to do when upstream
-  has it: `AGENTS.md`, "What upstream should hear".
+  of `build/scn/final-quit/run.log`, the same way back with the patch.
+- **Merged** 2026-12-26, 23:37 UTC, as upstream's commit `1ca7998707ac`. The pin is that commit
+  since: the patch file there is the branch's, byte for byte, and `tools/deps-fix.sh` is gone.
+  A package at the new pin has the released zip's 48 files, of which one differs in content:
+  `setup/pmu`, which carries upstream's table of symptoms and so the new row.
 
 ## 13. `shot.req` at a render size saves a quarter of the scaled picture
 
@@ -250,11 +256,9 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
 - **Effect**: a test that drives a game by its screenshots (`tools/device/drive.sh`) sees a
   quarter of the screen at a render size on this handheld.
 - **Still needed**: where in the swap that read stands against the scaling on this path. Not read.
-- **2026-12-26, a cause to check**: entry 20. This game sets a size of its own at every start
-  (the Smart Pro's logs have Unity's `Hardware resolution scaling not supported` line too). If
-  Unity drew that size into the smaller frame here as it does on the R36H, the screenshot is that
-  frame, and the frame holds the picture's bottom left quarter. Not run: `ANDROID_SHIM_TRACE=1`
-  and `UA_GL_TRACE` at `UA_RENDER_SIZE=640x360` on the Smart Pro.
+- **Not entry 20's doing** (looked at on 2026-12-26): that run's log has no
+  `Hardware resolution scaling not supported` line, and its panel showed the whole picture. A
+  game drawing a larger size into the frame would have cut the panel's picture as well.
 
 ## 14. Neither `UA_SWAP_INTERVAL=0` nor `UA_FB_FLIP=mailbox` lifts the wait for the display's step
 
