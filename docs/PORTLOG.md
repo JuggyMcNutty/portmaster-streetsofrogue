@@ -595,3 +595,64 @@ was seen through its captures only, nobody heard it, and nobody played. The runs
   no framebuffer device) is a tester's handheld, not the owner's: nothing was run on it. What
   the R36H can say for it is the display path, which here was SDL's KMSDRM and not the
   framebuffer.
+
+## 2026-12-26, the evening: why the first screens are cut, and a next package
+
+After the R36H's run the owner said yes to a next package (words for the cut first screens, a
+table of buttons right on both kinds of map, `UA_PRESENT_THREAD=full` once the Smart Pro has
+shown that it does nothing there), to the reports upstream if a second look does not refute
+them, and to a push. The second look found the cause of the cut, so the package has the cure
+as well as the words.
+
+- **The pin** is upstream's merge of its pull request 58, `1ca7998707ac` (`docs/UPSTREAM.md`,
+  12): `tools/deps-fix.sh` and its test are gone. A package at the new pin has the released
+  zip's 48 files, of which one differs in content, `setup/pmu`.
+- **`UA_PRESENT_THREAD=full` does nothing on the Smart Pro**, and its log says so:
+  `[present] UA_PRESENT_THREAD=full: not on the SDL display path here: no present thread, no wrappers`.
+  The Home Base, standing, from 110 s on: 15.1 frames a second without it (`build/scn/hb-base`,
+  908 frames in 60.2 s, median 67.3 ms) and 15.1 with it (`hb-pt`, 910 frames, 67.2 ms). The
+  handheld's facts were read first: its Ports system is in Performance mode.
+- **The first screens on the Smart Pro, as released** (`build/scn/first-fb`, a start on an empty
+  data folder): the game sets 1024x768 there as well, and is drawn at that size from the
+  screen's bottom left corner, 48 lines off its top and its right fifth empty. `/dev/fb0` and
+  the game's own screenshot agree, and the display engine's layer had the whole buffer. The
+  dialog and the first menu lie inside what is shown, and the owner's first launch went through
+  them. On the R36H's 640x480 the same drawing loses the right 384 columns and the top 288
+  lines.
+- **The cause is the blit type** (`docs/UPSTREAM.md`, 20). portmaster-unity converts a game
+  with `PlayerSettings.androidBlitType` Never unless the port says otherwise, and Unity then
+  cannot scale a size the window does not have. With `args = ["--blit", "auto"]` under
+  `[android_data]` it draws the game's 1024x768 into a framebuffer of its own and that over the
+  whole window.
+- **A package with that one line more** (`build/cand-blit`) was rehearsed from the Steam folder
+  (312 s; `PlayerSettings.androidBlitType = 2` in the setup's log) and set up on the Smart Pro
+  from the Steam folder, its sixth setup: 6 min 16 s by the setup's own log, the Character Pack
+  found, the title at 10 frames a second as before.
+  - The first dialog is whole: 340x156 with its middle at 640,360, where the released game has
+    it 272x166 with its middle at 512,336 (`first-blit`). The display engine's own capture of
+    what it sends to the panel is `/dev/fb0` pixel for pixel (`first-de`).
+  - It costs nothing where the game sets no size: the title's frame still ends with a pass
+    straight into the window (`title-blit-trace`), and the Home Base stands at 15.1 frames a
+    second (`hb-blit`, 759 frames in 50.1 s).
+  - The way through by script (`first-blit-yes`, an empty data folder): `75:a 80:down 83:down
+    86:down 89:down 93:a 97:left 100:a` is Gamepad, down to Done, Done, and Yes. The story's
+    first page stood at 130 s, at 1280x720. In such a start the blit stays after the game has
+    set the screen's own size: 4.5 to 4.9 ms of the GPU's time a frame.
+- **The next package** is `port/` at this commit: `--blit auto`, `UA_PRESENT_THREAD=full`, a
+  table of buttons that names both kinds of map, and the first start's screens in both READMEs.
+  `pmu port new` changes nothing, `tools/pkg-names.sh` finds nothing in the zip
+  (`build/cand-b/streetsofrogue.zip`, 40,062,639 bytes, sha256 `90adddf902a5...`), and both
+  rehearsals pass: the Steam folder in 307 s, GOG's installer in 309 s. The game they build is
+  the sixth setup's, byte for byte.
+- **Not run, and so not released**: this package on the R36H. Another project was using that
+  handheld in the evening (its menu was stopped at 19:54, and not by this port). So nobody
+  has seen `--blit auto` on the SDL path, where the cut is worst, nor the present thread a
+  second time. On the Smart Pro no setup was made with this very zip: the card has the sixth
+  setup's game, and this package's `port.env` and README beside it.
+- **Upstream was told**, at the owner's word and after the second look: issue 67 for the cut
+  picture and its cause, issue 68 for the map by letter, and a comment on the port's report
+  (issue 66) with the present thread's figure and the zram. Each was read back from GitHub.
+- **On the Smart Pro afterwards**: the start that followed the sixth setup stood at the title
+  on the player's own data. It left three of Unity's archived analytics events (12 files) and
+  a rewritten preferences file there; no save changed (293 files before, 305 after). The runs'
+  lines are off the activity log again (423 lines), and their data folders off the card.

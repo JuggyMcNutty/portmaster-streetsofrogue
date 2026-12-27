@@ -106,8 +106,14 @@ seconds, at every start until the tutorial is finished. After that the picture i
 tutorial's level runs at 20 frames a second, on 1.2 GB of memory of which nearly half lies in
 the firmware's zram. The face buttons go by their printed letters there: the game's A is the
 button printed A, where on the Smart Pro it is the bottom one, printed B. The table in the
-port's README is the Smart Pro's, so on the R36H read its B as A, its A as B, its Y as X and
-its X as Y.
+released port's README is the Smart Pro's, so on the R36H read its B as A, its A as B, its Y as
+X and its X as Y.
+
+`port/` here is ahead of the release, and no package of it is released yet. Its conversion runs
+with `--blit auto`, with which the game's 1024x768 first screens are scaled to the screen: seen
+on the Smart Pro, not run on the R36H yet. It asks for upstream's present thread
+(`UA_PRESENT_THREAD=full`: 22.3 for 19.9 frames a second on the R36H in one run, and nothing on
+the Smart Pro), and its README's table of buttons names both kinds of map.
 
 No other handheld and no other firmware has run it: reports are welcome as issues here, with
 `ports/streetsofrogue/patchlog.txt` (the setup) and `ports/streetsofrogue/log.txt` (the game).
@@ -120,7 +126,7 @@ gives one now; none is chosen yet), and a cover.
 `docs/UPSTREAM.md` has what portmaster-unity was told of this port: its
 [pull request 58](https://github.com/wild1walker/portmaster-unity/pull/58), the patch without
 which the game freezes on its way back to the main menu (merged there on 2026-12-26, and the
-port's pin since), and its issues 59 to 66.
+port's pin since), and its issues 59 to 68.
 
 The plan the port was made by is in `.hermes/plans/`. `AGENTS.md` has the rules for working here.
 

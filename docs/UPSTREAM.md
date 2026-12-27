@@ -1,9 +1,11 @@
 # What portmaster-unity should hear from this port
 
-Bugs and gaps found in wild1walker/portmaster-unity while porting. **Entries 1 to 19 were
-reported on 2026-12-26**, at the owner's word (`AGENTS.md`, rule 6): one pull request and eight
-issues there, each written from the entries below. The table says which entry went where. An
-entry added after that day has not been reported, and is not until the owner says so.
+Bugs and gaps found in wild1walker/portmaster-unity while porting. **Entries 1 to 23 were
+reported on 2026-12-26**, at the owner's word each time (`AGENTS.md`, rule 6): one pull request
+and eight issues for entries 1 to 19, and that evening, for what the second handheld showed,
+two issues more and a comment on the port's report. Each was written from the entries below.
+The table says which entry went where. An entry added after 23 has not been reported, and is
+not until the owner says so.
 
 Upstream is pinned at `1ca7998707acd4c19d72e6593578d90bf51d7c9c` (`deps.lock`), its merge of
 pull request 58, since the evening of 2026-12-26. Entries 1 to 19 cite files and lines of
@@ -37,10 +39,10 @@ file and line, what it does to a port, and what a report still needs.
 | 17 | `[hitch]` is written for nearly every frame where a game's usual frame is over 50 ms | a note; told in issue 66 |
 | 18 | `pmu contribute` cannot pass its tests on an x86-64 computer | reported: issue 64 |
 | 19 | A donor names the folder it was built in, and a package carries the donors | reported: issue 65 |
-| 20 | On the SDL path a game that sets a size larger than the window is drawn at that size: the window shows the picture's bottom left part | not reported |
-| 21 | `UA_PRESENT_THREAD=full` at the panel's size on an R36H: 19.7 to 22.3 frames a second | a measurement; not reported |
-| 22 | `porting.md` gives the R36S class no swap; dArkOS4Clone has 1 GiB of zram, and this game runs on it | a note; not reported |
-| 23 | `input.md` has PortMaster's maps by position; on dArkOS4Clone the port gets a stock line by the printed letters | a note; not reported |
+| 20 | A game that sets a size larger than the window is drawn at that size and cut off: with `--blit never`, the converter's default, Unity makes no blit | reported: issue 67; `--blit auto` not run on the SDL path yet |
+| 21 | `UA_PRESENT_THREAD=full` at the panel's size on an R36H: 19.9 to 22.3 frames a second | a measurement; told in a comment on issue 66 |
+| 22 | `porting.md` gives the R36S class no swap; dArkOS4Clone has 1 GiB of zram, and this game runs on it | a note; told in a comment on issue 66 |
+| 23 | `input.md` has PortMaster's maps by position; on dArkOS4Clone the port gets a stock line by the printed letters | reported: issue 68 |
 
 Where they went, all on wild1walker/portmaster-unity:
 [pull request 58](https://github.com/wild1walker/portmaster-unity/pull/58) (entry 12, with entry 6's
@@ -402,7 +404,7 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
 - **For a report**: the lines above. An idea: `port package` could look in the donors for the
   home folder and the login, as `pmu contribute` does in a diff, and say so.
 
-## 20. On the SDL path a game that sets a size larger than the window is drawn at that size
+## 20. A game that sets a size larger than the window is drawn at that size and cut off: with `--blit never`, the converter's default, Unity makes no blit
 
 - **Seen** 2026-12-26 on an R36H (dArkOS4Clone 20261126, RK3326, Mali-G31, SDL's KMSDRM, a
   640x480 panel; `docs/PORTLOG.md`), `build/r36h/runs/trace1/` and `trace2/`. The game's own
@@ -422,6 +424,40 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
 - **With the present thread** (`UA_PRESENT_THREAD=full`) nothing changes:
   `[present] Unity's context 0x55c47b47c0: framebuffer 0 is 3 frames of 640x480 of the host's`,
   and `wshot-1.ppm` is `shot-1.ppm` pixel for pixel.
+- **On the fbdev path too** (the evening of 2026-12-26, the Smart Pro, the released package
+  started on an empty data folder, `build/scn/first-fb/`):
+  `[android-shim warn] ANativeWindow_setBuffersGeometry(1024, 768): 1024x720, the most the window holds`,
+  `[fbdev] window 1024x720: the display engine scales it to 1280x720`,
+  `W/Unity(24751): Hardware resolution scaling not supported, falling back to software scaling (blit).`,
+  and each traced frame after them ends
+  `[gl]   fb0 1024x768 clear=- draws 421 verts 24840 inval=start:- end:- gpu 57.39 ms`.
+  `/dev/fb0` and `shot.req` have the picture at its own size from the bottom left corner: the
+  box the game centres is 272x166 at 376,253, its middle at 512,336 of 1280x720. The top 48
+  lines are off the screen and its right fifth is empty. Nothing scales here, whatever the
+  second line says: the log's line 96 is
+  `[fbdev] the EGL driver presents the whole screen itself (host flips before)`, and the
+  display engine's layer (`/sys/class/disp/disp/attr/sys`) stood at
+  `crop[   0,   0, 720,1280] frame[   0,   0, 720,1280]` with that box on the screen.
+- **The cause** (found that evening): the blit type. `pmu android-data` sets
+  `PlayerSettings.androidBlitType` to 1, Never, unless it is told otherwise
+  (`setup-rs/crates/androiddata/src/args.rs:379`, `docs/android-data.md:94`), and with Never
+  Unity makes no blit, whatever its line says. With `args = ["--blit", "auto"]` under
+  `[android_data]` in `port.toml` (the setup's log: `PlayerSettings.androidBlitType = 2`) the
+  same start (`build/scn/first-blit/`, `first-de/`) logs the same three lines, and each traced
+  frame after them ends
+  `[gl]   fb14 1024x768 clear=- draws 421 verts 24840 inval=start:- end:DS gpu 57.01 ms`,
+  `[gl]   fb0 1280x720 clear=CDS draws 1 verts 3 inval=start:- end:- gpu 4.23 ms`:
+  a framebuffer of Unity's own at the game's size, and one draw of it over the window. The
+  box is 340x156 at 470,282, its middle at 640,360, in `/dev/fb0` and in the display engine's
+  own capture (`capture_dump`): turned upright, the capture is `/dev/fb0` pixel for pixel.
+- **What `auto` costs there**: nothing while the game sets no size. At the title on saved
+  data the frame ends
+  `[gl]   fb0 1280x720 clear=- draws 422 verts 24510 inval=start:- end:- gpu 78.40 ms`
+  (`build/scn/title-blit-trace/`), straight into the window as with Never, and the Home Base
+  stands at 15.1 frames a second with either (`hb-base`, `hb-blit`). Once the game has set a
+  size the blit stays for that start: after the first menu's Done, the window's own size set
+  again (`[fbdev] window 1280x720: the whole screen`), the traced frames still end with one
+  draw into `fb0 1280x720`, 4.5 to 4.9 ms of the GPU's time each (`first-blit-yes/`).
 - **Upstream**: `docs/runtime.md:141`, "Resize requests stay inside the window: ... an
   `ANativeWindow_setBuffersGeometry` larger than the window is cut to it".
   `runtime/android/native_window.c:183` cuts a request only where a largest size is set, and
@@ -429,17 +465,20 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
   `use_fbdev()`. The SDL path (`display_init`, line 560) sets the window's size and no largest
   one. `runtime/android/egl_glue.c:589`, `host_eglQuerySurface`, answers the host's size: Unity
   finds 640x480 where it asked for 1024x768, says it falls back, and draws 1024x768 all the same.
+  The `[fbdev] window` line is `runtime/host/fbdev.c:676`, in `set_crop`, which
+  `fbdev_new_window` (line 687) calls where the driver presents as well, though line 992's
+  comment says of that driver "its presents do not go through our pans". No doc and no row of
+  `docs/compat/symptoms.toml` leads from a cut picture, or from Unity's line, to `--blit`.
 - **Effect**: a desktop game that sets a size of its own shows a part of its picture where the
-  window is smaller. Here: the game's first screens, at every start until its tutorial is done.
-- **Not known**: whether the cut of line 141 alone would change what Unity draws (`eglQuerySurface`
-  gave it the window's size here as well); what the fbdev path shows for the same request (the
-  Smart Pro's first screens were not captured: a run there on an empty data folder with
-  `ANDROID_SHIM_TRACE=1` would say); whether this is entry 13's cause.
-- **For a report**: the lines above. What would serve a port: the size the game sets taken as
-  Android's scaler takes it, a frame of that size scaled onto the window. The present thread
-  already draws Unity's frame onto the window.
+  window is smaller, on either display path. Here: the game's first screens, at every start
+  until its tutorial is done.
+- **Not known**: `--blit auto` on the SDL path (the R36H has not run it); whether `auto`
+  draws straight into the window on a Mali as it does on this PowerVR; other Unity versions.
+- **For a report**: the lines above. What would serve a port: a row in `symptoms.toml` under
+  Unity's line that names `--blit auto`, or the converter choosing it where a game's code sets
+  a size; and the `[fbdev] window` line only where something scales.
 
-## 21. `UA_PRESENT_THREAD=full` at the panel's size on an R36H: 19.7 to 22.3 frames a second
+## 21. `UA_PRESENT_THREAD=full` at the panel's size on an R36H: 19.9 to 22.3 frames a second
 
 - **Seen** 2026-12-26, the same R36H, the game's tutorial level with nothing moving, 640x480,
   started through `sudo perfmax performance` as EmulationStation does (`build/r36h/runs/tut-base`,
@@ -486,7 +525,8 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
   the one map by letter the page knows.
 - **Effect**: on this firmware the game's own letters are the printed ones, as on muOS's Retro
   map. A README or a prompts patch that follows the page names every face button wrongly there.
-  This port's README does: its table was written on the Smart Pro, whose map is by position.
+  This port's README did in its first release: its table was written on the Smart Pro, whose
+  map is by position.
 - **Not known**: which other firmwares give a port a stock line by letter (ArkOS has the same
   branch of `control.txt`); that this R36H's shell prints the letters where its device tree has
   them (nobody looked).

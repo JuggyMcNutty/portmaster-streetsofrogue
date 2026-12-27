@@ -41,10 +41,11 @@ A bug or a gap found in portmaster-unity goes into `docs/UPSTREAM.md` when it is
 afterwards: the date, the log's own line, upstream's file and line at the pinned commit, what it
 does to a port, and what a report still needs. Check every line cited there against its source
 before it is committed. Nothing in that file is reported until the owner says so (rule 6).
-Entries 1 to 19 were, on 2026-12-26: upstream's pull request 58 and its issues 59 to 66 (the
-file's table says which entry went where). A later entry waits for the owner's word again. A
-report is written from its entry, carries its own log lines (the logs are on this computer
-only), says that an agent wrote it, and is read back from GitHub after it is posted.
+Entries 1 to 23 were, on 2026-12-26: upstream's pull request 58, its issues 59 to 68 and a
+comment on issue 66 (the file's table says which entry went where). A later entry waits for
+the owner's word again. A report is written from its entry, carries its own log lines (the logs
+are on this computer only), says that an agent wrote it, and is read back from GitHub after it
+is posted.
 
 A fix prepared for upstream is a branch in the checkout, named in its entry. No build from such
 a branch goes onto the handheld before the owner has said yes to that build. The one so far,
@@ -181,9 +182,13 @@ tools/tsp-scn.sh clean                                        # the runs' data f
 - **The player's saves and settings are never written.** A run plays in its own data folder on the
   card, `streetsofrogue/.scn/<name>`, a copy of the player's made at the first run of that name
   (`UA_DATA_DIR`). It is kept, so a later run finds what an earlier one set in the game's menus.
+  For a first start, make the folder on the card before the run (`mkdir` it, empty): the run
+  then copies nothing into it.
 - **The run's settings** go in through a generated `port.env`, as for the profiler above; the
   handheld's side (`tools/tsp-scn-device.sh`) refuses unless the card's `port.env` is the tracked
-  one, and a watcher left there puts it back when the game ends, connection or not.
+  one, and a watcher left there puts it back when the game ends, connection or not. After a
+  commit that changes `port/streetsofrogue/port.env` the card still has the one before: send
+  the package, or that file, first.
 - **Buttons** are `--presses`, in `UA_INPUT_SCRIPT`'s syntax: they reach only the game, never the
   menu. **Screenshots** are `--shots`: each costs a frame, so keep them out of the seconds measured.
 - **The end** is `UA_LEARN_SECS`: the game quits as on SIGTERM, status 0. `/tmp/scn.done` on the
@@ -208,6 +213,10 @@ tools/tsp-scn.sh clean                                        # the runs' data f
   1 Player and, at the character screen, Accept Choice. Floor 1-1, a new one in every run, stands
   from 150 s on (160 s with Lighting Type Full). `170@8:lleft~2 172@8:lup~2 174@8:lright~2
   176@8:ldown~2` then walks the character in a square with the left stick.
+- **A first start with no hands**, on an empty data folder: `--presses "75:a 80:down 83:down
+  86:down 89:down 93:a 97:left 100:a"` is Gamepad at the game's first dialog, down to Done in
+  its first menu, Done, and Yes to the size. The story's first page stood at 130 s (one run,
+  2026-12-26, each step on a screenshot).
 - **In a level** `start` opens the pause menu: Resume Game, End Run, Main Menu, Settings, Give
   Feedback, Quit. Main Menu asks Yes or No, with the cursor on No.
 - **The way back to the main menu** works since the port's Mono has upstream's thread-exit patch
@@ -238,6 +247,12 @@ tools/tsp-scn.sh clean                                        # the runs' data f
   tools/dev-ssh.sh -c 'F=/sys/class/graphics/fb0; p=$(cat $F/pan); dd if=/dev/fb0 bs=$(cat $F/stride) skip=${p#*,} count=720 2>/dev/null | gzip -1' > build/panel.raw.gz
   gzip -dc build/panel.raw.gz | magick -size 1280x720 -depth 8 bgra:- -alpha off build/panel.png
   ```
+
+  What the display engine sends to the panel is its own capture, 720x1280 as the panel is
+  mounted: `echo /tmp/de.bmp > /sys/class/disp/disp/attr/capture_dump` on the handheld, then
+  `magick de.bmp -alpha off -rotate 90`. On 2026-12-26 it was `/dev/fb0` pixel for pixel, with
+  the game's 1024x768 on the screen too: this handheld's driver presents the whole screen and
+  nothing scales after it, whatever the log's `[fbdev] window` line says (`docs/UPSTREAM.md`, 20).
 - To map a menu, step through a long run with a press and a screenshot at a time (upstream's
   `tools/device/drive.sh` shows how: `input.req`, then `shot.req`). Every step is a login, so
   never while measuring.
@@ -279,7 +294,8 @@ its first lines; `build/r36h/dry.sh` proves it against a stand-in). What working
   leave them out: `"SDL_GAMECONTROLLERCONFIG=$(cat build/r36h/mask-sticks.map)"`, one more line
   of its `port.env`. Say so with its results.
 - **The game's first screens** come at every start until the tutorial is finished, at 1024x768
-  and cut off (`docs/UPSTREAM.md`, 20). By script: `a`, four `down`, `a`, `left`, `a`, each
+  and, in the released package, cut off (`docs/UPSTREAM.md`, 20; the `--blit auto` of the
+  package after it has not run here yet). By script: `a`, four `down`, `a`, `left`, `a`, each
   proven by a screenshot, since a press can be lost: `build/r36h/tut.sh` goes that way into the
   tutorial's level and leaves 130 s there with no login.
 - **Heat and memory belong to every figure.** The SoC stands at 81 to 85 C in play and the
