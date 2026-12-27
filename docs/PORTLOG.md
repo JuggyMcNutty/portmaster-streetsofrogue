@@ -648,7 +648,10 @@ as well as the words.
   handheld in the evening (its menu was stopped at 19:54, and not by this port). So nobody
   has seen `--blit auto` on the SDL path, where the cut is worst, nor the present thread a
   second time. On the Smart Pro no setup was made with this very zip: the card has the sixth
-  setup's game, and this package's `port.env` and README beside it.
+  setup's game, and this package's `port.env` and README beside it. Left so, it went through
+  a first start by the same script once more (`cand-first`): the present thread's line as
+  above, the first screens through the blit, the story's first page at 130 s, and an end by
+  itself with status 0.
 - **Upstream was told**, at the owner's word and after the second look: issue 67 for the cut
   picture and its cause, issue 68 for the map by letter, and a comment on the port's report
   (issue 66) with the present thread's figure and the zram. Each was read back from GitHub.
