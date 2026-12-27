@@ -104,7 +104,7 @@
    "package": "com.pmunity.streetsofrogue",
    "args": [
     "--blit",
-    "auto"
+    "always"
    ]
   },
   "wwise": {
@@ -133,6 +133,7 @@
     }
    ],
    "hooks": {
+    "pre_convert": "hooks/blit-by-gpu.sh",
     "post_install": "hooks/character-pack.sh"
    },
    "extra": [],
@@ -196,6 +197,7 @@
   "streetsofrogue/setup/convert.json",
   "streetsofrogue/setup/files/galaxy-quiet.sh",
   "streetsofrogue/setup/hooks/post_install",
+  "streetsofrogue/setup/hooks/pre_convert",
   "streetsofrogue/setup/patchscript",
   "streetsofrogue/setup/setup.env",
   "streetsofrogue/streetsofrogue.ini",

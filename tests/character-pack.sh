@@ -96,8 +96,9 @@ else
 fi
 
 G=$ROOT/port/streetsofrogue/setup/hooks/post_install
+# (the hooks line is matched for this hook's own entry: the port has a second hook, at pre_convert)
 t "the port's setup has the hook: port.toml names it, and the generated copy is the same file" \
-  "$( grep -q '^hooks = {post_install = "hooks/character-pack.sh"}$' "$ROOT/port/port.toml" || echo "port.toml's [files] hooks does not name it"
+  "$( grep -q '^hooks = {.*post_install = "hooks/character-pack.sh".*}$' "$ROOT/port/port.toml" || echo "port.toml's [files] hooks does not name it"
       cmp -s "$H" "$G" || echo "port/streetsofrogue/setup/hooks/post_install is not port/hooks/character-pack.sh (pmu port new)" )"
 
 echo "1..$n"

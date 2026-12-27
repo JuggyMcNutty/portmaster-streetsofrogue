@@ -739,3 +739,74 @@ map again.
   assembly patch that leaves out the game's two calls for 1024x768. (4) Upstream's runtime
   standing in for Android's scaler, when it does. And still the owner's: a restart with the
   sticks let go, then a play by hand.
+
+## 2026-12-27: the setup chooses the blit by the GPU
+
+The owner chose the second of the night's four ways for the first screens, and had the night's
+commit pushed.
+
+- **The push needed GitHub's keys first.** `git push` ended `Host key verification failed`:
+  the loss of `~/.ssh/known_hosts` in the night had taken github.com's lines with the
+  handhelds'. GitHub's three keys were taken from its API over HTTPS (`gh api meta`), their
+  fingerprints held against what port 22 offered (the same three), and the API's lines put
+  into the file. `56792ef` then went out and was read back from GitHub.
+- **The hook**, `port/hooks/blit-by-gpu.sh`, which the setup sources at `pre_convert`: it sets
+  the word after the converter's `--blit` to `auto` where PowerVR's kernel driver runs and to
+  `always` everywhere else, and says which in the setup's log. The driver is looked for as
+  upstream's `ua_host` looks for it (`runtime/host/gltexgrad.c`): `/dev/pvrsrvkm`, or a device
+  in `/sys/class/drm` whose `device/driver` link ends in `pvrsrvkm`. The Smart Pro under
+  spruceOS has no such node and three such devices; the R36H has two devices of
+  `rockchip-drm`. `port.toml`'s own word is now `always`.
+- **Written test first** (`tests/blit-by-gpu.sh`, ten checks): the two handhelds' GPUs as
+  stand-in folders, PowerVR's own node, the converter's other options left alone, a missing
+  `--blit` added, and the generated setup giving the converter the hook's word
+  (`patchscript`'s own `hook()`, its `setup.env` and its copy of the hook in one shell). Nine
+  were seen to fail before the code that passes them. The tenth, drivers whose names only
+  hold PowerVR's, came afterwards and passed at once; two mutants hold it. Fourteen mutants of
+  the hook, one thing broken in each, were all caught (`build/mutate-blit.sh`, on this
+  computer). `tests/run.sh`: 105 checks.
+- **What it cannot do** (`docs/UPSTREAM.md`, 24): the setup asks `pre_convert` inside its
+  conversion step only. A setup that is interrupted after the conversion and continued packs
+  with `setup.env`'s word and asks no hook. That word is `always`, so the first screens are
+  whole then on any GPU, and a PowerVR blits in every frame. Read in the setup's script, not
+  run.
+- **The package**: `port/out/streetsofrogue.zip`, 40,064,079 bytes, sha256
+  `4c837a0e7a499ccd8b09126358677062c5f2d328029fc504d03a648b8bcea49c`. Against the night's it
+  has one file more, `setup/hooks/pre_convert`, and `README.md` and `setup/setup.env`
+  changed. `tools/pkg-names.sh` finds nothing in it. Both rehearsals passed
+  (`build/rehearse-cand-e.sum`): the Steam folder in 359 s, GOG's installer in 320 s. This
+  computer has no PowerVR, so both say `no PowerVR GPU here` and
+  `PlayerSettings.androidBlitType = 0`, and both built the night's experiment's game file,
+  `9ebae33d...`.
+- **The Smart Pro's seventh setup**, with that zip and without hands
+  (`build/tsp-setup-go.sh`: the deploy, the start as the menu makes it, A at the patcher's
+  three stops, each after a look at the setup's log, the start after it, the panel, the end):
+  the Steam folder in 268 s, the setup in 6 min 16 s by its log. Its lines:
+  `the first screens: a PowerVR GPU (/sys/class/drm/card0), Unity scales them by its own rule (--blit auto)`,
+  `PlayerSettings.androidBlitType = 2`, `setup finished: 484 MB`. The game file is the sixth
+  setup's, `0dd91e29...`, byte for byte: the one whose first screens were read whole from the
+  panel on 2026-12-26. The start after it came to the title on the player's own data, which
+  are past the tutorial, so the first screens did not come: the panel whole at 1280x720,
+  10.0 frames a second, `Loaded Character Pack DLC (Folder)`, ended from here with
+  `game exited (0)`. It wrote what any start writes, the prefs file and twelve files of
+  Unity's analytics (305 files before, 317 after). The tracker's four lines were cut again
+  (423 lines, `532fbf90...`; `gtt.json` `8c6c10a7...`).
+- **The R36H's fourth setup**, with the same zip and without hands
+  (`build/r36h/setup-go.sh`). Before it: the menu up, no game running, and in the journal no
+  login but this look's own and no stop of the menu since the night; the owner's word that
+  it was free was the night's. The Steam folder in 296 s, the setup in 10 min 20 s (10:36:36
+  to 10:46:56):
+  `the first screens: no PowerVR GPU here, Unity scales every frame itself (--blit always)`,
+  `PlayerSettings.androidBlitType = 0`, `setup finished: 438 MB`; 264 MB available at the
+  least, 43 MB in swap, the SoC at 85.4 C at the most. The game file is the experiment's,
+  byte for byte. The start after it, as installed: the first dialog whole in the middle,
+  170x104 at 235,188, the panel the experiment's of the night pixel for pixel (0 of 307,200
+  differ), at 16.0 frames a second once it stood, with the present thread's lines and
+  Unity's `falling back to software scaling (blit)` in the log.
+- **Left on the cards**: this commit's package, set up, on both: its README
+  (`5ab0e44f...`), the tracked `port.env`. The R36H's data has 248 files (236 before), its
+  runs' folders are gone and its menu is up.
+- **Not done**: nobody has played it. The walk through the first screens was not made again
+  on the R36H (the night's was with this game file). `--blit always` has still not run on the
+  Smart Pro, which is what a setup interrupted there after its conversion would pack. No
+  release: that is the owner's word, after a play by hand.

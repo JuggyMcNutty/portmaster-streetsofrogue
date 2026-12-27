@@ -39,13 +39,8 @@ Saves and settings: `ports/streetsofrogue/data/`. PortMaster's exit hotkey quits
 The first start asks for a controller (choose Gamepad) and then shows a short settings menu:
 leave it with Done, and answer Yes within ten seconds when the game asks whether the picture
 looks right (the cursor starts on No). Both come at every start until the game's tutorial is
-finished. The game draws them at 1024x768, and from the Yes on at the screen's own size.
-
-On a TrimUI Smart Pro (a PowerVR GPU) those first screens are scaled to the screen. On an R36H
-(a Mali GPU, 640x480) only their bottom left part shows, with most of the menu off the screen,
-and other handhelds without a PowerVR GPU should show them the same way. The way through
-there: the interact button for Gamepad, down four times, interact for Done, then left and
-interact for Yes.
+finished. The game draws them at 1024x768, scaled to the handheld's screen (seen on a TrimUI
+Smart Pro and on an R36H, 640x480), and from the Yes on at the screen's own size.
 
 On a small handheld the game's lighting costs half the frame rate. On the TrimUI Smart Pro it
 runs at 15 to 19 frames a second as it starts, and at 30 with Settings, Graphics, Lighting Type
@@ -56,8 +51,10 @@ is told that Steam is not running, and no user, ownership or DLC is faked
 ([`steamstub.c`](https://github.com/wild1walker/portmaster-unity/blob/1ca7998707acd4c19d72e6593578d90bf51d7c9c/runtime/host/steamstub.c)).
 Epic's library is a stand-in too, which gives the game no platform. The setup leaves out the
 game's one call into GOG Galaxy's library, which no copy of the game has. The Character Pack's
-file is copied from your copy as it is, and the game's own check for it is not touched. The
-stores' services are not there: no achievements, no Workshop, no online play through them.
+file is copied from your copy as it is, and the game's own check for it is not touched. By the
+handheld's GPU the setup chooses how Unity scales a picture that the game draws at another size
+than the screen's, one of Unity's own player settings. The stores' services are not there: no
+achievements, no Workshop, no online play through them.
 
 ## Controls
 

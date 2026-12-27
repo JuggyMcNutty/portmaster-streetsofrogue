@@ -8,6 +8,7 @@ rc=0
 "$HERE/hygiene.sh" || rc=1
 "$HERE/galaxy-quiet.sh" || rc=1
 "$HERE/character-pack.sh" || rc=1
+"$HERE/blit-by-gpu.sh" || rc=1
 "$HERE/donors.sh" || rc=1
 "$HERE/pkg-names.sh" || rc=1
 "$HERE/fps-sum.sh" || rc=1

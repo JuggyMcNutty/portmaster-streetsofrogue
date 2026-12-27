@@ -105,7 +105,7 @@ data_path = false
 winbcl = "auto"
 name = "StreetsofRogue"
 package = "com.pmunity.streetsofrogue"
-args = ["--blit", "auto"]
+args = ["--blit", "always"]
 
 # ua_host's environment (docs/runtime.md, docs/input.md), written to port.env:
 # e.g. UA_POINTER = "1", UA_POINTER_CURSOR = "0", UA_KEYMAP = "start:escape", UA_PAD_NAME,
@@ -136,7 +136,7 @@ UA_PRESENT_THREAD = "full"
 plugins = []
 managed = []
 assembly_patches = [{name = "Assembly-CSharp.dll", command = "sh {setup}/files/galaxy-quiet.sh {managed} {out}", files = ["patch/galaxy-quiet.sh"]}]
-hooks = {post_install = "hooks/character-pack.sh"}
+hooks = {pre_convert = "hooks/blit-by-gpu.sh", post_install = "hooks/character-pack.sh"}
 extra = []
 own = ["README.md", "streetsofrogue/README.md", "streetsofrogue/port.json"]
 

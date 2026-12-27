@@ -43,6 +43,7 @@ file and line, what it does to a port, and what a report still needs.
 | 21 | `UA_PRESENT_THREAD=full` at the panel's size on an R36H: 19.9 to 22.3 frames a second | a measurement; told in a comment on issue 66 |
 | 22 | `porting.md` gives the R36S class no swap; dArkOS4Clone has 1 GiB of zram, and this game runs on it | a note; told in a comment on issue 66 |
 | 23 | `input.md` has PortMaster's maps by position; on dArkOS4Clone the port gets a stock line by the printed letters | reported: issue 68 |
+| 24 | A setup continued after its conversion asks no hook of the port's before it packs | read in the setup's script, 2026-12-27; not run, not reported |
 
 Where they went, all on wild1walker/portmaster-unity:
 [pull request 58](https://github.com/wild1walker/portmaster-unity/pull/58) (entry 12, with entry 6's
@@ -505,6 +506,19 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
   size, the tutorial's level, the blit goes on: 23.3 frames a second (windows 23.2 to 23.4;
   median frame 42.1 ms) for 23.7 with Auto (23.5 to 23.9; 41.5 ms), 100 s with no login each,
   the same share of throttled seconds, one run each.
+- **What the port does since 2026-12-27**: a `pre_convert` hook of its own
+  (`port/hooks/blit-by-gpu.sh`) sets the converter's `--blit` by the GPU: `auto` where
+  PowerVR's kernel driver runs, found as `runtime/host/gltexgrad.c:45` to 76 finds it (its
+  node, or a DRM device it drives: the Smart Pro under spruceOS has no node), `always`
+  elsewhere. It can because the setup sources a hook in its own shell
+  (`setup-rs/templates/mono-arm64/patchscript:48`, `hook()`) and gives
+  `"${ANDROID_DATA_ARGS[@]}"` to `pm android-data` afterwards (line 380). Both handhelds'
+  setups took the hook's word, from one zip: `PlayerSettings.androidBlitType = 2` on the
+  Smart Pro and `PlayerSettings.androidBlitType = 0` on the R36H, each game file the one of
+  the package that had that word fixed, byte for byte. On the R36H the panel at the first
+  dialog is the experiment's of the night before, pixel for pixel
+  (`build/r36h/runs/opt2-setup/`). A setup that is interrupted after its conversion does not
+  ask the hook again: entry 24.
 - **Not known**: `--blit always` on the Smart Pro (not run: its blit pass took 4.2 to 4.9 ms
   where Auto made it); other Unity versions' rule.
 - **For a report**: the lines above. What would serve a port: the host standing in for
@@ -576,3 +590,28 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
   them (nobody looked).
 - **For a report**: the lines above. What would serve a port: the launcher told the two kinds
   apart by the map it is given, not by the firmware's name.
+
+## 24. A setup continued after its conversion asks no hook of the port's before it packs
+
+- **Read** 2026-12-27 in `setup-rs/templates/mono-arm64/patchscript`, which the port's
+  `setup/patchscript` is byte for byte, when the hook of entry 20 was written. Not run: no
+  setup was interrupted to see it.
+- **Upstream**: `hook()` (line 48) sources `setup/hooks/<name>` in the setup's own shell. A
+  step of the setup is left out at the next launch once it is marked done
+  (`if [ ! -f "$W/.step_convert" ]`, line 256; `mark convert`, line 280), and the hooks are
+  asked inside the steps: `game` at line 192, `pre_convert` at 257, `post_convert` at 279.
+  The packing is a step of its own (line 338), with
+  `pm android-data "${args[@]}" "${ANDROID_DATA_ARGS[@]}"` at line 380 and `post_pack` after
+  it, at 384. `docs/porting.md:499` names the five points and says the hooks are sourced; it
+  does not say which of them a continued setup asks again.
+- **Effect**: what a `pre_convert` hook sets for the packing (`ANDROID_DATA_ARGS` here) is
+  lost when the setup is interrupted after `mark convert` and before the packing is done. The
+  next launch packs with `setup.env`'s words, and no hook is asked before it. In this port
+  that is `--blit always`, the word `port.toml` has for that reason: right on every GPU, and
+  on a PowerVR a blit in every frame that Auto would spare (entry 20; what it costs on the
+  Smart Pro is not measured). `tests/blit-by-gpu.sh` holds `port.toml` and `setup.env` to
+  that word.
+- **For a report**: the lines above, and a run: a setup ended during its packing on a
+  handheld and started again, with `patchlog.txt`'s lines of both launches. What would serve
+  a port: a point that every launch asks which still has to pack (a `pre_pack`), or the
+  packing's options kept with the conversion's mark.

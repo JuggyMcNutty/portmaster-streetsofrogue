@@ -11,6 +11,7 @@ streetsofrogue/setup.txt
 streetsofrogue/setup/convert.json
 streetsofrogue/setup/files/galaxy-quiet.sh
 streetsofrogue/setup/hooks/post_install
+streetsofrogue/setup/hooks/pre_convert
 streetsofrogue/setup/patchscript
 streetsofrogue/setup/setup.env
 streetsofrogue/streetsofrogue.ini
