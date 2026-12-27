@@ -810,3 +810,38 @@ commit pushed.
   on the R36H (the night's was with this game file). `--blit always` has still not run on the
   Smart Pro, which is what a setup interrupted there after its conversion would pack. No
   release: that is the owner's word, after a play by hand.
+
+## 2026-12-27: the second release
+
+At the owner's word, as his play on the R36H began. Nothing here changes the port: the zip is
+the one of the entry above, set up on both handhelds.
+
+- **Before it**: `pmu port new` changes nothing. Of the zip's 49 files the 14 that are tracked
+  are the tracked files, byte for byte; the other 35 are built or brought by the packaging
+  (the runtime, Unity's Mono, the donors, the licences). `tools/pkg-names.sh` finds nothing in
+  it. Both rehearsals and both handhelds' setups had run with this zip.
+- **pmcheck 0.2.72** (its clone here is upstream's head still): `1 errors, 2 warnings, 8 notes`,
+  the first release's count. The error is the screenshot, 1280x720 where 640x480 is asked; the
+  warnings are its 434 KB and the launcher's switches, which are the template's. The new hook
+  brings nothing.
+- **The release** `2026.12.27`, a pre-release like the first: an annotated tag on `3cacda8`,
+  whose README says what the release is, and `streetsofrogue.zip`, 40,064,079 bytes, sha256
+  `4c837a0e7a499ccd8b09126358677062c5f2d328029fc504d03a648b8bcea49c`, which is the digest
+  GitHub shows for the file too. Downloaded again afterwards, without a login and with one:
+  the zip that was set up, byte for byte. Its notes say what ran with this zip, what with the
+  game files it builds and what only with the first release's build, how the game is set up
+  again over an installed release (the game copied in again, `.setup_done` deleted), and the
+  two things known: the interrupted setup (`docs/UPSTREAM.md`, 24) and pmcheck's one error.
+- **A pre-release still**: the port is not submitted to PortMaster, and nobody had played this
+  package by hand when it went out. `gh release edit 2026.12.27 --prerelease=false` makes it
+  a full release when the owner says so.
+- **The post for PortMaster's testing channel** is a draft on this computer,
+  `build/testing-thread-post-2026.12.27.txt`: two messages under Discord's 2000 characters,
+  the second `port/testing_thread.txt` with the release's link, and a shorter one in case the
+  thread has the first release's post already. PortMaster's rules for it were read again
+  (its `AGENTS.md` and `CONTRIBUTING.md`): a thread with the testing zip, a legitimate source
+  named, no setup listed as tested that the port did not run on, and what an AI wrote said.
+  No box of its lists is ticked, and two places are left for the owner's own words: his play
+  on the R36H, and how much of the agent's work he has read.
+- **Left for the owner**: that play, the post, and a 640x480 screenshot from the R36H for
+  pmcheck's error.

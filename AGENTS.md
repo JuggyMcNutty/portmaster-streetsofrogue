@@ -340,6 +340,15 @@ and a release are the owner's word each time (rule 6).
   zip's sha256, what was run with it and what was not. Before it: `pmu port new` changes
   nothing, `tools/pkg-names.sh` on the zip, both rehearsals, and a setup on the handheld with
   that very zip. Afterwards download the file without a login and compare its sha256.
+- **Around a release** (as on 2026-12-27): the README's Status and Install say what the release
+  is, in the commit the tag goes on. The notes follow the last release's
+  (`gh release view <tag> --json body`), a paragraph a line, and say how the game is set up again
+  over an installed release: the game copied in again and `.setup_done` deleted, since the
+  launcher runs the setup only without that file. Run pmcheck on the zip (`build/pmcheck/.venv`).
+  The post for PortMaster's testing channel is a draft for the owner
+  (`build/testing-thread-post-<tag>.txt`: what ran where, then `port/testing_thread.txt` with
+  the release's link), written under PortMaster-New's `AGENTS.md` and `CONTRIBUTING.md` as they
+  read that day. No box of its lists is ticked for him.
 - `tools/dev-ssh.sh` and the plan carry the handheld's address on the owner's network and
   spruceOS's stock login, as the plan decided. Any other password stays out of tracked files:
   it goes on the command's own line.
