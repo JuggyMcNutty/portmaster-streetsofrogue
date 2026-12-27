@@ -69,6 +69,9 @@ request 58 (2026-12-26): the pin is that merge, and the port is built from the p
   (`ip neigh show <address>`) against an earlier scan, and after the login what only this
   handheld has (its time of start, the port's checksums). Take the key again with one login
   that has `-o StrictHostKeyChecking=accept-new`. A run in progress ends by its own watcher.
+  A push that ends `Host key verification failed` is the same loss (2026-12-27): GitHub's
+  keys are `gh api meta --jq '.ssh_keys[]'`, over HTTPS. Hold their fingerprints against what
+  port 22 offers (`ssh-keyscan github.com`) before they go into the file as `github.com <key>`.
 
 ## IDA Pro
 
@@ -244,6 +247,10 @@ tools/tsp-scn.sh clean                                        # the runs' data f
   needs no stopping. The setup from the Steam folder took 5 min 52 s. A start with
   `tools/tsp-launch.sh` then leaves the game at its title on the player's own data: press
   nothing that saves, and end it with `tools/dev-ssh.sh -c 'kill $(pidof ua_host)'`.
+  `build/tsp-setup-go.sh <zip> <name>`, a draft on this computer only, is all of that: the
+  deploy, each press after a look at the setup's log, the start, the panel and the end, in 14
+  minutes (2026-12-27). The menu's tracker has that start afterwards: take its four lines off
+  `Saves/spruce/activity.jsonl` and put `gtt.json`'s entry back (`build/device/activity/`).
 - **A screenshot is the game's frame, not the panel's picture.** At a render size
   (`UA_RENDER_SIZE`) it is a cut-out of the scaled picture, at 640x360 its bottom left quarter
   (`docs/UPSTREAM.md`, 13). Read the panel from `/dev/fb0` at its pan line instead, with the game
@@ -300,13 +307,13 @@ its first lines; `build/r36h/dry.sh` proves it against a stand-in). What working
   leave them out: `"SDL_GAMECONTROLLERCONFIG=$(cat build/r36h/mask-sticks.map)"`, one more line
   of its `port.env`. Say so with its results.
 - **The game's first screens** come at every start until the tutorial is finished, at
-  1024x768. The tracked port's `--blit auto` scales them on the Smart Pro's PowerVR and leaves
-  them cut off on this Mali; `--blit always` scales them here too (`docs/UPSTREAM.md`, 20).
-  Since the night of 2026-12-26 the card has an experiment's package with Always
-  (`build/make-always.sh`), so they are whole there until the tracked package is set up
-  again. By script, either way: `a`, four `down`, `a`, `left`, `a`, each
-  proven by a screenshot, since a press can be lost: `build/r36h/tut.sh` goes that way into the
-  tutorial's level and leaves 130 s there with no login.
+  1024x768. The port's setup packs the game by the GPU (`port/hooks/blit-by-gpu.sh`, its
+  `pre_convert` hook): `--blit auto` where PowerVR's driver runs, which scales them on the
+  Smart Pro, and `--blit always` everywhere else, which scales them here, where Unity's Auto
+  does nothing (`docs/UPSTREAM.md`, 20 and 24). The card has that package, set up, since
+  2026-12-27: they are whole here, at 0.625 of their size. By script: `a`, four `down`, `a`,
+  `left`, `a`, each proven by a screenshot, since a press can be lost: `build/r36h/tut.sh`
+  goes that way into the tutorial's level and leaves 130 s there with no login.
 - **A package through its setup without hands**: `build/r36h/setup-go.sh <zip> <name>` is the
   deploy, A at the patcher's three stops (each after a look at the setup's log) and the start
   after the setup, left at the game's first screen for a read of the panel: 18 minutes.
