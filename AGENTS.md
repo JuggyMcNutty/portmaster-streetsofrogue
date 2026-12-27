@@ -249,6 +249,52 @@ tools/tsp-scn.sh clean                                        # the runs' data f
   `tools/device/drive.sh` shows how: `input.req`, then `shot.req`). Every step is a login, so
   never while measuring.
 
+## The second handheld (R36H, dArkOS4Clone)
+
+`docs/PORTLOG.md` (2026-12-26) has what it showed: RK3326, 1 GB with zram, a Mali through SDL's
+KMSDRM, 640x480. Its runner is a draft on this computer only, `build/r36h/scn.sh` (its usage is
+its first lines; `build/r36h/dry.sh` proves it against a stand-in). What working there needs:
+
+- **Its login goes on the command's own line** and into no tracked file:
+  `DEVICE=<its address> DEVICE_USER=ark DEVICE_PASS=<dArkOS's stock password> tools/dev-ssh.sh ...`.
+  SSH is off there until the owner turns on Enable Remote Services, which lasts until a restart.
+- **It is shared.** Another project tests on it, from this computer. Before the first command
+  that changes anything: `systemctl is-active emulationstation`, the journal's
+  `systemctl stop emulationstation` and `Accepted password` lines, and the owner's word that it
+  is free. A copy over Wi-Fi or a login spoils a measurement running there.
+- **`harbourmaster` changes the card whatever it is asked**, `--help` included: PortMaster's
+  first start, and a `# PORTMASTER:` line and two `port.json` keys for every port in the ports
+  folder, other projects' too. Say so first. Never pipe it into `head`.
+- **Start the port as its menu does**: EmulationStation stopped, since it holds the display,
+  then `sudo perfmax performance "<launcher>"; nice -n -19 "<launcher>"; sudo perfnorm` with no
+  terminal and the menu's environment, detached, the menu started again whatever happens.
+  `scn.sh setup` and `scn.sh run` do that. From a shell alone the clocks are the idle ones.
+  Never a GBM or EGL program of one's own on this Mali: upstream saw the kernel fail on one.
+- **Buttons.** The pad is `/dev/input/event2`: A 305, B 304, X 307, Y 308, the d-pad 544 to
+  547 (up, down, left, right), Select 704, Start 705. `scn.sh press-a` presses A only while
+  PortMaster's patcher runs, `scn.sh press` only while the game does; nothing is pressed while
+  the menu is up. `--presses` and `scn.sh step` are `ua_host`'s script presses
+  (`UA_INPUT_SCRIPT`'s syntax): they move the game and prove nothing of the pad. What the pad
+  does is proven on its node (`build/r36h/btn.sh`), by the log's `a down: key 96` lines.
+- **The map is by the printed letters there**: the game's A is the button printed A, where the
+  Smart Pro's is the bottom one, printed B (`docs/PORTLOG.md`). Say which handheld a letter is
+  of.
+- **The panel** is `scn.sh panel <name>`, read from KMS whoever draws. The game's own
+  screenshot is the same picture there.
+- **Read the sticks before a run is trusted**: `build/r36h/absinfo.py` on the handheld. On
+  2026-12-26 they read as pushed, and the game's menu cursor stayed on its top entry. A run can
+  leave them out: `"SDL_GAMECONTROLLERCONFIG=$(cat build/r36h/mask-sticks.map)"`, one more line
+  of its `port.env`. Say so with its results.
+- **The game's first screens** come at every start until the tutorial is finished, at 1024x768
+  and cut off (`docs/UPSTREAM.md`, 20). By script: `a`, four `down`, `a`, `left`, `a`, each
+  proven by a screenshot, since a press can be lost: `build/r36h/tut.sh` goes that way into the
+  tutorial's level and leaves 130 s there with no login.
+- **Heat and memory belong to every figure.** The SoC stands at 81 to 85 C in play and the
+  kernel holds the clock down; nearly half of the game lies in zram. `scn.sh` writes both every 5 s
+  (`scn-mem.log`), and `build/r36h/runsum.py <run> <from s> <to s>` sums a stretch up.
+- A run's data folders and files in `/tmp` go with `scn.sh clean`. The present thread leaves
+  `wshot-<n>.ppm` beside the screenshots: `scn.sh fetch` takes them too.
+
 ## The public repository and its releases
 
 `origin` is github.com/JuggyMcNutty/portmaster-streetsofrogue, public since 2026-12-26. A push

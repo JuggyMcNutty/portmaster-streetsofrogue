@@ -285,3 +285,33 @@ From the logs and two profiles of the TrimUI Smart Pro (`docs/PORTLOG.md`):
   screen-shake choice (`ResolutionButton`, `VSyncButton`, `LightingButton`, `ChangeLightingType`,
   `ScreenShakeButton` in `Assembly-CSharp.dll`). What each does on the handheld is not measured.
 - The game asks for `vSyncCount 1` and no frame-rate target (`targetFrameRate -1`).
+
+## What the runs on the R36H add (2026-12-26)
+
+From the logs of an R36H with a 640x480 panel (`docs/PORTLOG.md`) and the assembly's IL, read
+with `ilspycmd -il` on this computer:
+
+- **The Linux build sets 1024x768 at its first starts.** `MenuGUI.OpenFirstControllerSelect`
+  calls the game's own `SetResolution(1024, 768, windowed)` where `GameController.linuxVersion`
+  is set, then shows "Please select a controller" (Keyboard, Gamepad). `MenuGUI.OpenMainMenu`
+  goes there, or straight to the first graphics menu when Rewired counts no joystick, as long as
+  the save does not say `SessionDataBig.finishedTutorial`. Seen: a second start on data whose
+  tutorial had been begun showed both screens again.
+- **The first graphics menu** has Gamepad Setup, Screen Resolution, Full Screen Mode, Monitor
+  Select and Done. Done sets the size chosen there, the window's own where Unity gives one
+  mode, and asks "Does this look OK? Reverting in 10 seconds." with No selected.
+  Without a Yes the game sets 1024x768 again (`MenuGUI.CloseYesNoScreen`, `ResolutionRevert`).
+  After a Yes come the story's pages and the tutorial's level.
+- **At 640x480 the picture is whole**: the play in 16:9 with a bar above and below, the menus
+  and texts at 0.625 of their 1024x768 size, readable.
+- **"Please select a controller" takes A only**: B leaves it as it was. The first menu's legend
+  shows the pad's glyphs, a green one for Select and a red one for Close.
+- **`Couldn't save settings data!` and `Couldn't save game data!` in the log are the cloud's.**
+  `SaveLoad`'s settings routine writes the file, starts its backup and then calls
+  `SteamGog.CloudSave` inside the same `try`; whatever that throws is caught under the message.
+  The files were written: `GameSettings.dat` was newer and larger afterwards, and `SavedGame.dat`
+  was there. Only the settings routine was read; the other message follows its file's line in
+  the log the same way. The Smart Pro's logs have both.
+- **Memory**: Mono's heap is 144 MB at the first screens and 240 MB in the tutorial's level; the
+  game holds some 1,020 MB and then 1,175 to 1,203 MB, resident and swapped together, and up to
+  1,226 MB while that level loads.

@@ -473,3 +473,125 @@ At the owner's word. Nothing here changes the port: the zip is the one of the en
   wants a capture that is neither scaled nor cropped, so one from a 4:3 screen; PortMaster's
   pmcheck asks for 640x480 and under 100 KB, which a centred 4:3 cut of this handheld's capture,
   scaled down, would also be. Which of the two is the owner's to say.
+
+## 2026-12-26: the release on an R36H under dArkOS: 640x480, 1 GB, a Mali
+
+The second handheld, and three things the first one could not show: a 640x480 panel, 1 GB of
+memory, and a Mali drawn through SDL's KMSDRM instead of the framebuffer. The zip is the
+release's. Everything was run over SSH with the menu stopped, nobody at the handheld: the panel
+was seen through its captures only, nobody heard it, and nobody played. The runs' logs are under
+`build/r36h/runs/`, on this computer only.
+
+- **The handheld**: GameConsole R36H, dArkOS4Clone 20261126 (Debian 13, glibc 2.41, kernel
+  5.10.252). RK3326: four Cortex-A35, 1296 MHz at most. 992,104 kB of memory and 1 GiB of zram
+  swap. Mali-G31 with ARM's own driver through GBM, a DSI panel of 640x480 at 77 Hz. PortMaster
+  2026.09.13-0343, which calls the device G350.
+- **Installed as a tester would**: `harbourmaster install "<the release's link>"`. The 48 files
+  on the card are the zip's, but for the line PortMaster writes into a launcher and the two keys
+  it adds to `port.json`. Its one warning: `Port streetsofrogue.zip has
+  streetsofrogue/setup/files/galaxy-quiet.sh inside, this can cause issues.` It warns of any
+  `.sh` below a port's folder.
+- **What that command did besides.** It was PortMaster's first start on this card: it unpacked
+  its Python libraries and fetched its lists. And it took the other port in the ports folder
+  for its own: a `# PORTMASTER:` line into `Deus Ex.sh`, the keys `status` and `files` into
+  `deusex/port.json`. Those files are another project's, under test there that afternoon. The
+  end of the copy of the game's data over Wi-Fi and some logins fell into its runs as well: its
+  menu was stopped at 15:26:38 and 15:29:36, the copy ran until 15:26:47 and the logins until
+  15:30:02. Seen only afterwards. The two files were not put back; that project's own deploys
+  have written both again since, and neither carries the line or the keys now.
+- **The setup**, from the Steam folder (199 files, 391 MB, copied in 112 s). Started as
+  EmulationStation starts a port, `sudo perfmax performance <launcher>; nice -n -19 <launcher>;
+  sudo perfnorm` with no terminal, and A pressed three times on the pad's own node while
+  PortMaster's patcher was in front. 10 min 17 s (16:41:57 to 16:52:14), `setup finished: 390 MB`,
+  the Character Pack found. At least 272 MB of memory stayed available, 53 MB more went to
+  swap, the SoC reached 85.0 C. The game file it built is the Smart Pro's byte for byte; of the
+  69 files both handhelds have after a setup, 65 are the same and the other four are three logs
+  and `port.json`.
+- **The learning run** came once, 90 s long, and not at the next start of the port as
+  installed: dArkOS has `cksum` and `stat` (`docs/UPSTREAM.md`, 1). While it ran the panel
+  showed the game's first screen.
+- **The display path**: `[display] auto: sdl (libEGL supports window systems
+  (EGL_*_platform_gbm))`, `[display] SDL KMSDRM: EGL 1.5 Bifrost-"g29p1-12eac0" (ARM), Mali-G31,
+  OpenGL ES 3.2 ...`, `[display] fullscreen 640x480, 77 Hz, swap interval 1`. The kernel's log of
+  the afternoon has no line from the GPU's driver, no oops and no out-of-memory kill. Between
+  SDL's two lines every log has `ERROR: Could not restore CRTC` once, and the launcher's output
+  has it three times before the game starts and three times after it has ended. The picture
+  came every time; the menu was stopped for every run, and the line's cause was not looked for.
+- **The first screens are cut off.** The game's Linux build sets 1024x768 before it asks for a
+  controller, at every start until its tutorial is finished (`docs/GAMEFACTS.md`). On this
+  display path Unity then draws 1024x768 into the 640x480 window, and the panel shows the
+  bottom left part of that picture (`docs/UPSTREAM.md`, 20). "Please select a controller" stands
+  at the right edge with both its buttons in sight; the menu after it shows its five entries,
+  their values cut off. A (Gamepad), down to Done, A: the game draws 640x480 and asks "Does this
+  look OK? Reverting in 10 seconds." with No selected, so left and A. From there the picture is
+  whole: the game's 16:9 with a bar above and below, its texts small and readable. With no
+  answer the game goes back to 1024x768. What the Smart Pro's first screens showed on
+  2026-12-24 was not captured; its panel is 720 lines high, fewer than 768.
+- **Frame rates.** The level's lines are each from two minutes or more with no login, the SoC
+  at 81 to 84 C and the CPU's clock held down by it (median 816 MHz of 1296). The first line is
+  from 70 s of the port as installed, the second from 110 s with logins in between:
+
+  | | frames a second | median frame |
+  |---|---|---|
+  | the first screens, 1024x768 cut to the panel | 17.3 | 56.8 ms |
+  | the story's pages, 640x480 | 21.2 | 44.5 ms |
+  | the tutorial's level, standing, as released (two runs) | 19.9 and 19.4 | 49.3 and 50.6 ms |
+  | the same with `UA_PRESENT_THREAD=full` | 22.3 | 43.7 ms |
+  | the same with that and `UA_GL_REC=auto` | 21.4 | 45.5 ms |
+
+  Lighting Type was the game's own, Full, and all the level's runs had the sticks left out of
+  the pad's mapping (below). With the present thread the window's picture is the game's frame,
+  pixel for pixel. No floor, no fight and no Lighting Type None was measured.
+- **Memory.** At its first screens the game holds 1,017 to 1,035 MB, 660 to 720 of them
+  resident and the rest in zram; up to 1,226 MB while the tutorial's level loads; standing in
+  the level 1,175 to 1,203 MB, 650 to 690 resident and 500 to 555 in zram. The least memory
+  available was 39 MB, while the level loaded, and 71 MB in the measured stretches. Nothing was
+  killed. That is more than the handheld has: the game runs there on this firmware's zram.
+- **Heat.** 85 C in the setup, 81 to 85 C standing in the level and 86.5 C at the highest, the
+  handheld on its charger the whole time. The kernel holds the clock down from there: 816 MHz
+  in the middle of the level's samples, 408 at the lowest. With the menu in front the SoC took
+  four minutes to fall from 72 to 66 C, so no run began cool.
+- **This R36H's sticks read as pushed**, with the menu in front as well: at rest the left stick
+  0.97 right and all the way up, the right one all the way right and 0.71 up (`EVIOCGABS`:
+  1753, -1800, 1800 and -1270 of 1800). Its pad's driver holds 2397, 763, 819 and 2686 as the
+  sticks' middles and reads 1756, 1774, 1746 and 1810 now; the journal's sudo lines since the
+  start at 15:06 have no write to that driver but the menu's own two (`swap_ab`, `swap_xy`).
+  The game is given those values (`[input] ... pad 0 axes: left 0.97 -1.00 right 1.00 -0.71`),
+  and in its menus the cursor then stays on the top entry: one script of presses reached Done
+  with the sticks left out of the pad's mapping and stayed on Gamepad Setup with them, and a
+  second run with them never left that menu. So the measured runs left the sticks out (a line
+  in the run's `port.env`), and as this handheld stands nobody gets past the first menu by
+  hand. The driver was not touched: that is the owner's.
+- **The pad's own buttons.** A run's presses are `ua_host`'s script's: they pass neither the
+  pad's driver nor SDL's map. So two short runs pressed on the pad's own node. With the map
+  as PortMaster gives it, 304 came as the game's B (`[input] 46.256 f682: b down: key 97 -> 1`)
+  and left "Please select a controller" as it was; 305 came as its A (`a down: key 96`) and
+  chose Gamepad. With the sticks left out of that map, 305 again, then 545 four times (`dpdown down: d-pad`) took the cursor from
+  Gamepad Setup to Done, 305 there brought the question, and 546 (`dpleft`) moved it from No to
+  Yes. The Yes itself came after the ten seconds, the stepping's fault. Not pressed: X, Y, the
+  shoulders and triggers, up and right, and the sticks.
+- **Here A is the button printed A.** The device tree names 305 `BTN-A`, 304 `BTN-B`, 307
+  `BTN-X` and 308 `BTN-Y`, the driver's `swap_ab` and `swap_xy` are 0, and PortMaster gives the
+  port its stock line for this pad, `a:b1,b:b0,x:b2,y:b3`. Its `mapper.py`, which makes a map by
+  position, runs only where `~/.config/emulationstation/es_input.cfg` is; dArkOS keeps that
+  file in `/etc/emulationstation`. So the game's A, B, X and Y are the buttons that carry those
+  letters, and the game's own prompts are right. On the Smart Pro the map is by position: the
+  bottom button, printed B, is the game's A. The port's README has its table from there (B
+  interacts, A cancels, Y the inventory, X the missions), and on the R36H each of the four is
+  the other letter (`docs/UPSTREAM.md`, 23). That this shell prints the letters where the
+  device tree has them is the firmware's word, whose menu takes 305 as A; nobody looked.
+- **Ending it.** Select and Start on the pad's own node end the game at once, with status 137.
+  SIGTERM ends it with status 0. The menu came back after every run, its governors with it.
+- **Left on the card**: the port and its game, set up, its saves as a first start leaves them.
+  Nothing of the runs: their data folders and what they left in `/tmp` are gone, and
+  EmulationStation's list has no line of them.
+- **Left for the owner**: the sticks (a restart with the sticks let go, or the driver's
+  `adc_cal`), then a play by hand. For the port: a way through the cut first screens (words in
+  its README, or the game's 1024x768 patched to the screen's own size), its README's table of
+  buttons, which is right only where the map is by position, `UA_PRESENT_THREAD` once the
+  Smart Pro has shown it does nothing there, and the patch's file without `.sh`. Each makes a
+  new package. For the screenshot the R36H gives 640x480 captures now.
+- **Not run**: muOS. The RG40XX-H named with this test (muOS Funky Jacaranda, the R36H's GPU,
+  no framebuffer device) is a tester's handheld, not the owner's: nothing was run on it. What
+  the R36H can say for it is the display path, which here was SDL's KMSDRM and not the
+  framebuffer.

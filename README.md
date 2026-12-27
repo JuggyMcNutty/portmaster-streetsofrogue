@@ -90,19 +90,32 @@ packages of the same tree are the same file, byte for byte.
 
 ## Status
 
-A pre-release, run on one handheld: a TrimUI Smart Pro under spruceOS 4.4.2, set up there from
-GOG's installer and from the Steam folder (`docs/PORTLOG.md`). Title, menus, floors, the way back
-to the main menu and a second run work, and the Character Pack loads where the player's copy has
-it. It runs at 15 to 19 frames a second with the game's own lighting and at 30 with its Lighting
-Type set to None. Its owner played the first build; the builds since were run by script, with
-nobody at the handheld. No other handheld and no other firmware has run it: reports are welcome
-as issues here, with `ports/streetsofrogue/patchlog.txt` (the setup) and
-`ports/streetsofrogue/log.txt` (the game).
+A pre-release, run on two handhelds (`docs/PORTLOG.md`).
+
+On a TrimUI Smart Pro under spruceOS 4.4.2 it was set up from GOG's installer and from the Steam
+folder. Title, menus, floors, the way back to the main menu and a second run work, and the
+Character Pack loads where the player's copy has it. It runs at 15 to 19 frames a second with
+the game's own lighting and at 30 with its Lighting Type set to None. Its owner played the first
+build; the builds since were run by script, with nobody at the handheld.
+
+On an R36H under dArkOS4Clone (640x480, 1 GB, Mali-G31) the released zip was installed with
+PortMaster's `harbourmaster` and set up from the Steam folder in ten minutes, by script as well;
+nobody has played it there. The game's first screens are cut off on its small panel until a
+screen size is confirmed: A (Gamepad), down to Done, A, then left and A for Yes within ten
+seconds, at every start until the tutorial is finished. After that the picture is whole and the
+tutorial's level runs at 20 frames a second, on 1.2 GB of memory of which nearly half lies in
+the firmware's zram. The face buttons go by their printed letters there: the game's A is the
+button printed A, where on the Smart Pro it is the bottom one, printed B. The table in the
+port's README is the Smart Pro's, so on the R36H read its B as A, its A as B, its Y as X and
+its X as Y.
+
+No other handheld and no other firmware has run it: reports are welcome as issues here, with
+`ports/streetsofrogue/patchlog.txt` (the setup) and `ports/streetsofrogue/log.txt` (the game).
 
 It is not in PortMaster. Open before a pull request to PortMaster-New: tests on its other
 firmwares (`port/testing_thread.txt` is the post for its testing channel), a screenshot captured
-on a 4:3 screen, which this handheld's 1280x720 panel cannot give and which is the one error
-PortMaster's pmcheck has for the package, and a cover.
+on a 4:3 screen, the one error PortMaster's pmcheck has for the package (the R36H's 640x480 panel
+gives one now; none is chosen yet), and a cover.
 
 `docs/UPSTREAM.md` has what portmaster-unity was told of this port: its
 [pull request 58](https://github.com/wild1walker/portmaster-unity/pull/58), the patch without

@@ -34,6 +34,10 @@ file and line, what it does to a port, and what a report still needs.
 | 17 | `[hitch]` is written for nearly every frame where a game's usual frame is over 50 ms | a note; told in issue 66 |
 | 18 | `pmu contribute` cannot pass its tests on an x86-64 computer | reported: issue 64 |
 | 19 | A donor names the folder it was built in, and a package carries the donors | reported: issue 65 |
+| 20 | On the SDL path a game that sets a size larger than the window is drawn at that size: the window shows the picture's bottom left part | not reported |
+| 21 | `UA_PRESENT_THREAD=full` at the panel's size on an R36H: 19.7 to 22.3 frames a second | a measurement; not reported |
+| 22 | `porting.md` gives the R36S class no swap; dArkOS4Clone has 1 GiB of zram, and this game runs on it | a note; not reported |
+| 23 | `input.md` has PortMaster's maps by position; on dArkOS4Clone the port gets a stock line by the printed letters | a note; not reported |
 
 Where they went, all on wild1walker/portmaster-unity:
 [pull request 58](https://github.com/wild1walker/portmaster-unity/pull/58) (entry 12, with entry 6's
@@ -246,6 +250,11 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
 - **Effect**: a test that drives a game by its screenshots (`tools/device/drive.sh`) sees a
   quarter of the screen at a render size on this handheld.
 - **Still needed**: where in the swap that read stands against the scaling on this path. Not read.
+- **2026-12-26, a cause to check**: entry 20. This game sets a size of its own at every start
+  (the Smart Pro's logs have Unity's `Hardware resolution scaling not supported` line too). If
+  Unity drew that size into the smaller frame here as it does on the R36H, the screenshot is that
+  frame, and the frame holds the picture's bottom left quarter. Not run: `ANDROID_SHIM_TRACE=1`
+  and `UA_GL_TRACE` at `UA_RENDER_SIZE=640x360` on the Smart Pro.
 
 ## 14. Neither `UA_SWAP_INTERVAL=0` nor `UA_FB_FLIP=mailbox` lifts the wait for the display's step
 
@@ -388,3 +397,94 @@ pull request in its first comment (its body is `pmu contribute`'s own text).
   by the `C_Android_arm64` nodes, and `libil2cpp.so` had the 22 paths as before.
 - **For a report**: the lines above. An idea: `port package` could look in the donors for the
   home folder and the login, as `pmu contribute` does in a diff, and say so.
+
+## 20. On the SDL path a game that sets a size larger than the window is drawn at that size
+
+- **Seen** 2026-12-26 on an R36H (dArkOS4Clone 20261126, RK3326, Mali-G31, SDL's KMSDRM, a
+  640x480 panel; `docs/PORTLOG.md`), `build/r36h/runs/trace1/` and `trace2/`. The game's own
+  code sets 1024x768 at its first starts (`docs/GAMEFACTS.md`). With `ANDROID_SHIM_TRACE=1`:
+  `[android-shim trace] eglDestroySurface(host surface): kept`,
+  `[android-shim trace] ANativeWindow_setBuffersGeometry(1024, 768, format 875713089)`,
+  `[android-shim trace] eglCreateWindowSurface attribs (host surface returned): 0x3086=12420`,
+  `W/Unity(71100): Hardware resolution scaling not supported, falling back to software scaling (blit).`,
+  `[android-shim trace] ANativeWindow_setBuffersGeometry(0, 0, format 875713089)`.
+  With `UA_GL_TRACE=20` the frame before those lines ends
+  `[gl]   fb0 640x480 clear=- draws 406 verts 21078 inval=start:- end:- gpu 18.47 ms`
+  and each of the four traced frames after them with a line as
+  `[gl]   fb0 1024x768 clear=- draws 421 verts 24840 inval=start:- end:- gpu 24.10 ms`:
+  twelve passes as before, none more. The panel, read from KMS, and `shot.req` show the same:
+  the bottom left 640x480 of a 1024x768 picture. A box the game centres begins at x=217 and
+  runs off the right edge.
+- **With the present thread** (`UA_PRESENT_THREAD=full`) nothing changes:
+  `[present] Unity's context 0x55c47b47c0: framebuffer 0 is 3 frames of 640x480 of the host's`,
+  and `wshot-1.ppm` is `shot-1.ppm` pixel for pixel.
+- **Upstream**: `docs/runtime.md:141`, "Resize requests stay inside the window: ... an
+  `ANativeWindow_setBuffersGeometry` larger than the window is cut to it".
+  `runtime/android/native_window.c:183` cuts a request only where a largest size is set, and
+  `android_window_set_max_size` is called in one place, `runtime/host/display.c:510`, in
+  `use_fbdev()`. The SDL path (`display_init`, line 560) sets the window's size and no largest
+  one. `runtime/android/egl_glue.c:589`, `host_eglQuerySurface`, answers the host's size: Unity
+  finds 640x480 where it asked for 1024x768, says it falls back, and draws 1024x768 all the same.
+- **Effect**: a desktop game that sets a size of its own shows a part of its picture where the
+  window is smaller. Here: the game's first screens, at every start until its tutorial is done.
+- **Not known**: whether the cut of line 141 alone would change what Unity draws (`eglQuerySurface`
+  gave it the window's size here as well); what the fbdev path shows for the same request (the
+  Smart Pro's first screens were not captured: a run there on an empty data folder with
+  `ANDROID_SHIM_TRACE=1` would say); whether this is entry 13's cause.
+- **For a report**: the lines above. What would serve a port: the size the game sets taken as
+  Android's scaler takes it, a frame of that size scaled onto the window. The present thread
+  already draws Unity's frame onto the window.
+
+## 21. `UA_PRESENT_THREAD=full` at the panel's size on an R36H: 19.7 to 22.3 frames a second
+
+- **Seen** 2026-12-26, the same R36H, the game's tutorial level with nothing moving, 640x480,
+  started through `sudo perfmax performance` as EmulationStation does (`build/r36h/runs/tut-base`,
+  `explore`, `tut-pt2`, `tut-pt-rec`). As released 19.9 and 19.4 frames a second (median frame
+  49.3 and 50.6 ms); with `UA_PRESENT_THREAD=full` 22.3 (43.7 ms); with that and `UA_GL_REC=auto`
+  21.4 (45.5 ms; `[glrec] thread: the GL thread replays the frames and makes the swaps from here
+  on`). Each from 120 s or more with no login. The SoC stood at 81 to 84 C in all of them, the
+  CPU's clock at a median of 816 MHz of 1296.
+- **Upstream**: `docs/runtime.md:111` has `full` as "opt-in, a measurement so far", with no clear
+  gain in one game and 38 to 46 - 48 in another; `docs/porting.md:1103` names the two settings
+  for this class at a render size.
+- **Effect**: an eighth more at the panel's size in this game, and nothing more from the GL
+  thread on a handheld this hot.
+- **For a report**: one game, one scene, one handheld, charging and hot. A figure for the doc's
+  row, no bug.
+
+## 22. `porting.md` gives the R36S class no swap; dArkOS4Clone has 1 GiB of zram
+
+- **Seen** 2026-12-26, the same R36H: `MemTotal: 992104 kB`, `/dev/zram0 partition 1048572`,
+  swappiness 100. The game holds up to 1,226 MB while its tutorial level loads and 1,175 to
+  1,203 MB standing in it, 650 to 690 of them resident and 500 to 555 in zram. 39 MB were
+  available at the least, and nothing was killed.
+- **Upstream**: `docs/porting.md:1100`, "1 GB of which the kernel reports about 895 MB, and no
+  swap", and lines 1116 and 1117, where a game over about 650 MB "is stopped by the kernel there".
+- **Effect**: by that page this game could not run on the class. On this firmware it does.
+- **For a report**: a note for the page: which firmware has zram, and that a game can live on it.
+
+## 23. `input.md` has PortMaster's maps by position; on dArkOS4Clone the port gets one by letter
+
+- **Seen** 2026-12-26, the same R36H. `/tmp/gamecontrollerdb.txt`, which PortMaster's
+  `get_controls` writes and a launcher exports, is one line, the stock one for the pad:
+  `190000004b4800000011000000010000,GO-Super Gamepad,a:b1,b:b0,` ... `x:b2,y:b3,platform:Linux,`.
+  The device tree names the pad's codes `GPIO BTN-B` 304, `GPIO BTN-A` 305, `GPIO BTN-X` 307 and
+  `GPIO BTN-Y` 308; the driver's `swap_ab` and `swap_xy` are 0. Pressed on the pad's own node
+  with that map (`build/r36h/runs/btn-inst/`), 304 came as
+  `[input] 46.256 f682: b down: key 97 -> 1` and 305 as `[input] 53.286 f805: a down: key 96 -> 1`.
+  The first left the game's "Please select a controller" as it was, the second chose.
+- **PortMaster** 2026.09.13-0343, `control.txt:160` to 162: `mapper.py` runs only
+  `if [[ -f "${HOME}/.config/emulationstation/es_input.cfg" ]]`. dArkOS4Clone has
+  `/etc/emulationstation/es_input.cfg` and no such file under `~/.config`.
+- **Upstream**: `docs/input.md:54` and 55, "PortMaster's own maps are by position (its `mapper.py`
+  turns EmulationStation's `b` into SDL's `a`)"; line 51, a prompts patch shows the Nintendo layout's
+  letters unless `UA_PAD_LETTERS` is `xbox`; line 69, a launcher's check for muOS's Retro map,
+  the one map by letter the page knows.
+- **Effect**: on this firmware the game's own letters are the printed ones, as on muOS's Retro
+  map. A README or a prompts patch that follows the page names every face button wrongly there.
+  This port's README does: its table was written on the Smart Pro, whose map is by position.
+- **Not known**: which other firmwares give a port a stock line by letter (ArkOS has the same
+  branch of `control.txt`); that this R36H's shell prints the letters where its device tree has
+  them (nobody looked).
+- **For a report**: the lines above. What would serve a port: the launcher told the two kinds
+  apart by the map it is given, not by the firmware's name.
