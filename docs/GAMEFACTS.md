@@ -315,3 +315,29 @@ with `ilspycmd -il` on this computer:
 - **Memory**: Mono's heap is 144 MB at the first screens and 240 MB in the tutorial's level; the
   game holds some 1,020 MB and then 1,175 to 1,203 MB, resident and swapped together, and up to
   1,226 MB while that level loads.
+
+## The picture on a screen narrower than 16:9 (2026-12-28)
+
+From v99i's IL and C# (`ilspycmd`), `level0`'s own numbers, and the game run on this computer at
+1024x768 on a virtual display (`Xvfb`), as shipped and patched side by side:
+
+- **The level's cameras are 2D Toolkit's** (`tk2dCamera`): 1920x1080 native, one override for any
+  screen, `FitVisible`. `GetScaleForOverride` fits the width on a screen narrower than 16:9. So
+  at 4:3 the game draws 1920x1440 of the level, more than on a PC, and two bars hide the rest.
+- **The bars are the HUD's**: `MainGUI/Letterbox/LetterboxTop` and `LetterboxBottom`, 3000x417,
+  always on; at 16:9 they lie outside the canvas. `LetterboxLeft` and `Right` are for screens
+  above 1.8 (`Fader`).
+- **Every part of the HUD and the menus is held by the canvas's middle**, laid out for 1920x1080:
+  the health bar at -936, the map at 807, the pause menu's links and credits as far out. A canvas
+  1440 wide cuts them off at the sides, so at 4:3 it has to stay 1920 wide.
+- **`MenuGUI.SetResolutionAspect` is where the game fits the canvases**: from
+  `GameController.Awake3` at every load of the scene, and a frame after every `SetResolution`.
+  With `-screen-fullscreen 0` or `1` on the command line `Awake3` leaves it out: do not start
+  the game with that for a test. The port gives the game no arguments.
+- **Who puts HUD parts back by himself**: `BuffDisplay` (money, weapon) keeps its place in
+  `Awake` and goes back to it in `RealStart`; `StatusEffectDisplay` (status effects, traits) keeps
+  its own too and uses it again in play (`SetupPosition`, from `CameraScript.ChangeInterfaceSizes`).
+  `MainGUI` keeps the toolbar's and the inventory's in `RealAwake`, after `Awake3`.
+- **Split screen** is not offered below 1.7 or above 1.8: "Split-Screen mode not available in
+  non-16:9 resolutions. Is this OK?". Players then share one picture.
+- **The controls on the ground** where floor 1-1 starts are part of the level, left of the start.

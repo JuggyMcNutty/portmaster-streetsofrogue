@@ -50,6 +50,7 @@ the GPU cannot read to ASTC). Nothing is emulated and no engine is reimplemented
 | `deps.lock`, `tools/bootstrap.sh` | the pinned portmaster-unity checkout (`deps/portmaster-unity`) |
 | `tools/env.sh` | the shell setup: `. tools/env.sh` |
 | `tools/bin/docker` | podman behind Docker's name, for portmaster-unity's scripts |
+| `tools/aspect-il.py` | the source of the 4:3 picture's bytes in `port/patch/assembly-csharp.sh` |
 | `tools/donors.sh` | the two donors, built with Unity's editor so that nothing in them names the computer they were built on |
 | `tools/pkg-names.sh` | whether a zip names the computer it was built on: run on a package before it goes anywhere |
 | `tools/dev-ssh.sh`, `tools/tsp-facts.sh` | the handheld over SSH; its facts |
@@ -109,6 +110,12 @@ runs at 23 frames a second, on 1.2 GB of memory of which nearly half lies in the
 zram. The face buttons go by their printed letters there: the game's A is the button printed A,
 where on the Smart Pro it is the bottom one, printed B. The port's README has both in its table.
 
+Since 2026-12-28 the port fills a screen from 4:3 up to 16:9 (`port/patch/assembly-csharp.sh`),
+where the game keeps a 16:9 strip between two bars. At 4:3 the level is a third bigger, and a
+sixth of a PC's view is off the screen on each side; a file `keep-16x9` in the port's folder,
+there before the setup, keeps the PC's picture. Seen on the R36H by script, and on the Smart
+Pro, where nothing changes. No release has it yet.
+
 The game draws its first screens at 1024x768, at every start until its tutorial is finished.
 The setup chooses by the handheld's GPU how Unity brings them onto the screen
 (`port/hooks/blit-by-gpu.sh`): `--blit auto` where PowerVR's kernel driver runs, as on the
@@ -124,9 +131,7 @@ No other handheld and no other firmware has run it: reports are welcome as issue
 `ports/streetsofrogue/patchlog.txt` (the setup) and `ports/streetsofrogue/log.txt` (the game).
 
 It is not in PortMaster. Open before a pull request to PortMaster-New: tests on its other
-firmwares (`port/testing_thread.txt` is the post for its testing channel), a screenshot captured
-on a 4:3 screen, the one error PortMaster's pmcheck has for the package (the R36H's 640x480 panel
-gives one now; none is chosen yet), and a cover.
+firmwares (`port/testing_thread.txt` is the post for its testing channel), and a cover.
 
 `docs/UPSTREAM.md` has what portmaster-unity was told of this port: its
 [pull request 58](https://github.com/wild1walker/portmaster-unity/pull/58), the patch without

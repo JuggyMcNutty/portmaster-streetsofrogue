@@ -845,3 +845,59 @@ the one of the entry above, set up on both handhelds.
   on the R36H, and how much of the agent's work he has read.
 - **Left for the owner**: that play, the post, and a 640x480 screenshot from the R36H for
   pmcheck's error.
+
+## 2026-12-28: a 4:3 screen filled
+
+The owner's wish, and his decisions: a closer view that fills the height, the HUD at the screen's
+edges, on by default on such screens (`AGENTS.md`, rule 3, has the exception). What the game does by
+itself is in `docs/GAMEFACTS.md`, "The picture on a screen narrower than 16:9"; the plan is
+`plans/aspect-4x3.md`.
+
+- **The patch** is `port/patch/assembly-csharp.sh` (it was `galaxy-quiet.sh`): four places more of
+  `Assembly-CSharp.dll`, each in the room the game's own code has, known by the file's checksum
+  before and after. The camera's limit is 1.3; `MenuGUI.SetResolutionAspect` is written again
+  (`tools/aspect-il.py`); `BuffDisplay.RealStart` puts nothing back; the item tooltip waits deeper
+  on a taller screen. `keep-16x9` in the port's folder leaves the four out.
+- **The plan's second constant did not do**: canvases 1440 wide cut the health bar, the map and
+  the toolbar off, since every part is placed from the middle. So the canvases stay 1920 wide,
+  the bars go, the backgrounds are drawn twice as high, and what stands at the top or the
+  bottom is held by that edge.
+- **Looked at first on this computer**, unseen (`Xvfb`, no network, a home of its own), as shipped
+  and patched side by side at 1024x768 and 1280x720. Four faults showed there and are mended:
+  the money and weapon icons put back to their old place, the inventory opening apart from the
+  toolbar, those icons 27 lines too high where a first start goes from 1024x768 to 1280x720, and
+  no picture at all of the patch after a change of scene, which was the test's own argument
+  `-screen-fullscreen 0`.
+- **A rehearsal caught a fifth**: in upstream's container, under emulation, busybox's `tr` ended
+  with `-d: applet not found`, the result did not check, and the setup went on with the game
+  unpatched, as it should. The script now needs `cp`, `dd`, `md5sum` and `cut` alone, and its
+  test holds it to them.
+- **The R36H showed two more**, with a pad where the computer's runs had a keyboard: the tooltip,
+  parked where the bar had hidden it, and a second nugget counter beside the pause menu's own.
+- **The package**: sha256 `d36b90f7cb5bdafc1d470b47ddc7c3c55870d4e352969b739a1c0224676b3f21`,
+  40,066,139 bytes. Both rehearsals passed (Steam's folder 377 s, GOG's installer 293 s) with one
+  built game, `3cdee441b9660666ad0308007e2aba85`, and so did the R36H's own setup.
+- **On the R36H, by script** (screenshots): the first screens, the story, the tutorial's level,
+  title, Home Base, a floor 1-1 with its map, inventory, stats and pause menu. No bars, the level
+  and its lights to all four edges, everything of the HUD whole. The player's saved game and
+  settings are the files they were.
+- **The frame rate, one run each**, standing in the Home Base: 15.1 frames a second before
+  (387 to 482 s after the launch), 18.1 after (215 to 310 s, from a cooler start). The SoC was at
+  82 to 84 C and the clock at 816 MHz in both. That says no loss and proves no gain.
+- **At 1280x720 on this computer** the minimap, the toolbar and the version text are the same
+  pixels as shipped, after a first start at 1024x768; the health bar and the icons differ by what
+  shines through them (the characters are drawn by lot).
+- **Left as it is**: the status and trait lists stay 180 of the canvas's units lower than the
+  rest at 4:3; the small version text stays at its old height on the R36H until a size is set in
+  the game; the controls on the ground of floor 1-1 are cut on the left.
+- **The screenshot** is the R36H's Home Base, 640x480 (the owner's choice), which ends pmcheck's
+  error for a picture that is not 4:3. The package with it is sha256
+  `14499862e94d0493218b9c3bb32eacfc8bde98d614c431ff28e9f6d5ed0ae163`; no other file in it differs.
+- **On the Smart Pro nothing changed** (that package, set up there from the Steam folder; runs by
+  script, the released package's the same morning): the Home Base at 15.0 frames a second for
+  15.1, the title at 9.9 for 10.0. The title's pictures differ in the selected row alone, whose
+  highlight pulses. A floor with its inventory and stats, and a first start on empty data into the
+  tutorial, have the HUD in its places, the money and the weapon too. Saved game and settings are
+  the files they were, and the menu's tracker has its state from before the runs.
+- **Not seen**: a shop, a status effect, play with two or more players beyond their choice of
+  characters, 3:2 and 16:10 screens, `keep-16x9` in a setup on a handheld, any play by hand.

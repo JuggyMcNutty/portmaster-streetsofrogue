@@ -22,6 +22,10 @@ this project follows step by step.
    portmaster-unity's stubs, and GOG Galaxy's library is simply absent. If the game then refuses
    to start, stop and tell the user.
 3. Game play never changes: no change to timing, logic, difficulty, controls or saves.
+   One exception, by the owner's word (2026-12-28): on a screen from 4:3 up to 16:9 the level fills
+   the height, so that a sixth of a PC's view is off the screen on each side at 4:3
+   (`port/patch/assembly-csharp.sh`). It is the default there, and `keep-16x9` turns it off. At
+   16:9 and wider nothing of the picture may change.
 4. Files that `pmu port new` generates under `port/` are never edited by hand. Change
    `port/port.toml` or a hook it names, then run `pmu port new` again. The port's own files are
    those `port.toml` lists under `files.own`: the two READMEs, and since 2026-12-26
@@ -270,6 +274,18 @@ tools/tsp-scn.sh clean                                        # the runs' data f
   `tools/device/drive.sh` shows how: `input.req`, then `shot.req`). Every step is a login, so
   never while measuring.
 
+## The game on this computer, unseen
+
+A change of the game's code can be looked at here first, with no window, sound, save or network of
+the desktop's: `build/aspect/pc.sh` (a draft on this computer only) runs a copy of `gamefiles/`
+under `Xvfb` with its own `HOME` and no network, and `both.sh` and `two.sh` give two copies, as
+shipped and patched, the same keys and clicks and put their pictures side by side
+(`docs/PORTLOG.md`, 2026-12-28). Focus the window first (`xdotool windowfocus`), since no window
+manager does. Give the game no `-screen-fullscreen` (`docs/GAMEFACTS.md`). A patch written by
+bytes is read back as C# with `build/dotnet-tools/ilspycmd` (`DOTNET_ROOT=$HOME/.dotnet
+DOTNET_ROLL_FORWARD=Major`), and the IL of the whole file is compared: only the methods meant
+may differ. Walk through a change of scene as well: the first level alone hid two faults.
+
 ## The second handheld (R36H, dArkOS4Clone)
 
 `docs/PORTLOG.md` (2026-12-26) has what it showed: RK3326, 1 GB with zram, a Mali through SDL's
@@ -319,6 +335,13 @@ its first lines; `build/r36h/dry.sh` proves it against a stand-in). What working
   after the setup, left at the game's first screen for a read of the panel: 18 minutes.
   `build/r36h/cool-tut.sh <name>` waits for the SoC to be under 64 C, then runs `tut.sh`:
   the same start for runs that are compared.
+- **With the tutorial finished** (the owner's data since 2026-12-28) a copy of the player's data
+  starts at the title and `tut.sh` does not get through. `build/r36h/floor.sh <name>` is a new
+  floor 1-1 with its map, inventory, stats and pause menu; the Home Base is `100:a 106:up 112:up
+  118:up 124:up 130:a 138:a`, standing from 215 s on. `up` and not `down`: a first `down` moves the
+  cursor two rows there. For the first screens make an empty folder `.scn/<name>` on the card and
+  leave `--fresh` out. Have a screenshot at the end of every measured run: one figure of that
+  day was a menu's.
 - **Heat and memory belong to every figure.** The SoC stands at 81 to 85 C in play and the
   kernel holds the clock down; nearly half of the game lies in zram. `scn.sh` writes both every 5 s
   (`scn-mem.log`), and `build/r36h/runsum.py <run> <from s> <to s>` sums a stretch up.
@@ -360,6 +383,7 @@ and a release are the owner's word each time (rule 6).
 tests/run.sh                   # the checks that need no handheld and no container engine
 tests/docker-shim.sh           # after a change to tools/bin/docker
 tools/bootstrap.sh             # deps/portmaster-unity at the pinned commit
+tools/aspect-il.py             # the 4:3 picture's bytes, as port/patch/assembly-csharp.sh carries them
 tools/donors.sh                # donors/, by Unity's editor, at paths that name nobody
 tools/pkg-names.sh port/out/streetsofrogue.zip    # before a zip goes anywhere: does it name this computer?
 tools/dev-ssh.sh tools/tsp-facts.sh > build/tsp-facts.txt    # the handheld's facts

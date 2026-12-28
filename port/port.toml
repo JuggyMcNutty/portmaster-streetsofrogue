@@ -135,7 +135,7 @@ UA_PRESENT_THREAD = "full"
 [files]
 plugins = []
 managed = []
-assembly_patches = [{name = "Assembly-CSharp.dll", command = "sh {setup}/files/galaxy-quiet.sh {managed} {out}", files = ["patch/galaxy-quiet.sh"]}]
+assembly_patches = [{name = "Assembly-CSharp.dll", command = "sh {setup}/files/assembly-csharp.sh {managed} {out} {setup}/..", files = ["patch/assembly-csharp.sh"]}]
 hooks = {pre_convert = "hooks/blit-by-gpu.sh", post_install = "hooks/character-pack.sh"}
 extra = []
 own = ["README.md", "streetsofrogue/README.md", "streetsofrogue/port.json"]
